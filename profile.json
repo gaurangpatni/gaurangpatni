@@ -1,6 +1,291 @@
 {
   "username": "gaurangpatni",
+  "theme": "auto",
+  "_theme_note": "auto = dark/light follows the viewer. Or one look for everyone: github, tokyonight, synthwave, radical, dracula, nord.",
   "dr_repo": "azure-backup-dr-automation",
+  "identity": {
+    "name": "Gaurang Patni",
+    "title": "DevOps Engineer",
+    "value": "Turning code into business value with reliable, cost-effective, highly available applications",
+    "rotating": [
+      "Terraform  ·  Cloud infrastructure as code  ·  Git",
+      "CI/CD: Azure DevOps & GitHub Actions  ·  DevSecOps",
+      "Python automation  ·  Monitoring  ·  Backup & DR"
+    ]
+  },
+  "whoami": [
+    [
+      "name",
+      "Gaurang Patni"
+    ],
+    [
+      "role",
+      "DevOps Engineer"
+    ],
+    [
+      "experience",
+      "5+ years in cloud & DevOps · India and Germany"
+    ],
+    [
+      "cloud",
+      "Microsoft Azure · VNet · VMs · SQL · Key Vault · Entra ID"
+    ],
+    [
+      "iac",
+      "Terraform: modules · remote state · multi-environment"
+    ],
+    [
+      "ci/cd",
+      "Azure DevOps · GitHub Actions · YAML pipelines"
+    ],
+    [
+      "security",
+      "Checkov · OIDC · Key Vault · secret scanning"
+    ],
+    [
+      "reliability",
+      "Monitoring · Backup · Site Recovery · runbooks"
+    ],
+    [
+      "code",
+      "Python · Bash · SQL"
+    ],
+    [
+      "industries",
+      "Manufacturing · Autonomous mobility · Legal services"
+    ],
+    [
+      "location",
+      "India"
+    ],
+    [
+      "open to",
+      "Bengaluru · Hyderabad · Gurugram · Noida · Pune · Remote"
+    ],
+    [
+      "status",
+      "Looking for DevOps / Cloud Engineer roles"
+    ]
+  ],
+  "impact": [
+    {
+      "icon": "rocket",
+      "kind": "reduce",
+      "title": "Deployment time",
+      "before": 90,
+      "after": 30,
+      "unit": "min",
+      "where": "US legal-services platform",
+      "how": "Azure DevOps YAML pipelines with approval gates"
+    },
+    {
+      "icon": "server",
+      "kind": "reduce",
+      "title": "Environment provisioning",
+      "before": 16,
+      "after": 4,
+      "unit": "h",
+      "where": "Dev · QA/UAT · Prod",
+      "how": "Terraform through pull requests"
+    },
+    {
+      "icon": "bolt",
+      "kind": "reduce",
+      "title": "Effort per infra change",
+      "before": 100,
+      "after": 33,
+      "unit": "%",
+      "label": "less manual work per change",
+      "where": "Robotaxi software teams, Berlin",
+      "how": "Manual changes moved into a reviewed pipeline"
+    },
+    {
+      "icon": "heart",
+      "kind": "level",
+      "title": "Availability",
+      "value": 98.5,
+      "unit": "%",
+      "where": "Enterprise asset-management app",
+      "how": "VNet, NSGs, Linux VM, Azure SQL and a runbook"
+    }
+  ],
+  "stack": [
+    {
+      "group": "Cloud",
+      "items": [
+        [
+          "cloud",
+          "Microsoft Azure"
+        ],
+        [
+          "network",
+          "VNet · NSG"
+        ],
+        [
+          "server",
+          "Virtual machines"
+        ],
+        [
+          "database",
+          "Azure SQL · Storage"
+        ],
+        [
+          "key",
+          "Key Vault · Entra ID"
+        ]
+      ]
+    },
+    {
+      "group": "Infrastructure as Code",
+      "items": [
+        [
+          "terraform",
+          "Terraform"
+        ],
+        [
+          "module",
+          "Reusable modules"
+        ],
+        [
+          "layers",
+          "Remote state · multi-env"
+        ]
+      ]
+    },
+    {
+      "group": "CI/CD",
+      "items": [
+        [
+          "pipeline",
+          "Azure DevOps"
+        ],
+        [
+          "githubactions",
+          "GitHub Actions"
+        ],
+        [
+          "git",
+          "Git"
+        ],
+        [
+          "github",
+          "GitHub"
+        ],
+        [
+          "yaml",
+          "YAML pipelines"
+        ]
+      ]
+    },
+    {
+      "group": "DevSecOps",
+      "items": [
+        [
+          "shield",
+          "Checkov"
+        ],
+        [
+          "lock",
+          "OIDC · no stored secrets"
+        ],
+        [
+          "dependabot",
+          "Dependabot"
+        ],
+        [
+          "eye",
+          "Secret scanning"
+        ]
+      ]
+    },
+    {
+      "group": "Reliability",
+      "items": [
+        [
+          "chart",
+          "Azure Monitor · App Insights"
+        ],
+        [
+          "search",
+          "Log Analytics"
+        ],
+        [
+          "backup",
+          "Azure Backup"
+        ],
+        [
+          "recover",
+          "Site Recovery"
+        ]
+      ]
+    },
+    {
+      "group": "Code & ways of working",
+      "items": [
+        [
+          "python",
+          "Python"
+        ],
+        [
+          "bash",
+          "Bash"
+        ],
+        [
+          "linux",
+          "Linux"
+        ],
+        [
+          "database",
+          "SQL"
+        ],
+        [
+          "jira",
+          "Jira"
+        ]
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc",
+      "school": "Technische Universität Berlin",
+      "place": "Germany",
+      "years": "2020–2023"
+    },
+    {
+      "degree": "B.Tech",
+      "school": "Vellore Institute of Technology",
+      "place": "India",
+      "years": "2014–2018"
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Hope is not a strategy.",
+      "author": "Traditional SRE saying",
+      "source": "Site Reliability Engineering, Google"
+    },
+    {
+      "text": "If it hurts, do it more frequently, and bring the pain forward.",
+      "author": "Jez Humble & David Farley",
+      "source": "Continuous Delivery"
+    },
+    {
+      "text": "You build it, you run it.",
+      "author": "Werner Vogels",
+      "source": "ACM Queue, 2006"
+    },
+    {
+      "text": "Everything fails, all the time.",
+      "author": "Werner Vogels",
+      "source": "Communications of the ACM, 2020"
+    },
+    {
+      "text": "In software, when something is painful, the way to reduce the pain is to do it more frequently, not less.",
+      "author": "Jez Humble & David Farley",
+      "source": "Continuous Delivery"
+    }
+  ],
   "_projects_note": "Display order. 'featured': true = card at the top (keep the same six as your pinned repos). 'workflow' = GitHub Actions file that must have passed once before the project is shown. 'workflow': null = design-only repo, shown once it has a README.",
   "projects": [
     {
