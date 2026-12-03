@@ -69,7 +69,7 @@ class RenderTests(unittest.TestCase):
 
     def test_nothing_live_shows_a_placeholder(self):
         out = bp.render_section("u", [proj("a")], set())
-        self.assertIn("0 of 1 projects published", out)
+        self.assertIn("First project in progress", out)
         self.assertNotIn("<table>", out)
 
     def test_pipes_in_text_do_not_break_tables(self):
@@ -81,6 +81,18 @@ class RenderTests(unittest.TestCase):
         readme = f"top\n{bp.START}\nold\n{bp.END}\nbottom"
         self.assertEqual(bp.replace_section(readme, f"{bp.START}\nnew\n{bp.END}"),
                          f"top\n{bp.START}\nnew\n{bp.END}\nbottom")
+
+
+class DashboardBlockTests(unittest.TestCase):
+    def test_dashboard_hidden_until_a_project_is_live(self):
+        self.assertNotIn("dashboard-dark.svg", bp.render_dashboard(set()))
+        self.assertIn("dashboard-dark.svg", bp.render_dashboard({"a"}))
+
+    def test_dashboard_markers_replaced(self):
+        readme = f"x\n{bp.DASH_START}\nold\n{bp.DASH_END}\ny"
+        out = bp.replace_section(readme, bp.render_dashboard({"a"}), bp.DASH_START, bp.DASH_END)
+        self.assertIn("dashboard-dark.svg", out)
+        self.assertTrue(out.startswith("x\n") and out.endswith("\ny"))
 
 
 class ConfigTests(unittest.TestCase):
