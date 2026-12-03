@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="342" viewBox="0 0 1200 342" role="img" aria-label="Live engineering dashboard, updated 03 Dec 2026, 18:52 UTC">
+<title>Live engineering dashboard – updated 03 Dec 2026, 18:52 UTC</title>
+<style>
+  .live { animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+  @media (prefers-reduced-motion: reduce) { .live { animation:none; } }
+</style>
+<rect width="1200" height="342" rx="18" fill="#0B1220"/>
+<circle cx="40" cy="32" r="6" fill="#3FB950" class="live"/>
+<text x="54" y="37" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#F5F8FF">LIVE ENGINEERING DASHBOARD</text>
+<text x="1170" y="37" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#9FB3C8">updated 03 Dec 2026, 18:52 UTC by GitHub Actions · public GitHub data only</text>
+
+  <rect x="30" y="58" width="276" height="96" rx="12" fill="#111C2E" stroke="#24486F"/>
+  <text x="46" y="84" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#9FB3C8" letter-spacing="0.6">PIPELINES</text>
+  <text x="46" y="120" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#6E7F94">—</text>
+  <text x="46" y="142" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#9FB3C8">first project in build</text>
+  <rect x="318" y="58" width="276" height="96" rx="12" fill="#111C2E" stroke="#24486F"/>
+  <text x="334" y="84" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#9FB3C8" letter-spacing="0.6">COMMITS</text>
+  <text x="334" y="120" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#F5F8FF">0</text>
+  <text x="334" y="142" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#9FB3C8">last 12 weeks</text>
+  <rect x="606" y="58" width="276" height="96" rx="12" fill="#111C2E" stroke="#24486F"/>
+  <text x="622" y="84" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#9FB3C8" letter-spacing="0.6">PRS MERGED</text>
+  <text x="622" y="120" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#F5F8FF">0</text>
+  <text x="622" y="142" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#9FB3C8">last 90 days</text>
+  <rect x="894" y="58" width="276" height="96" rx="12" fill="#111C2E" stroke="#24486F"/>
+  <text x="910" y="84" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#9FB3C8" letter-spacing="0.6">LAST DR DRILL</text>
+  <text x="910" y="120" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#6E7F94">—</text>
+  <text x="910" y="142" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#9FB3C8">first drill pending</text><text x="30" y="186" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#9FB3C8" letter-spacing="0.6">FEATURED PROJECTS</text><rect x="30" y="200" width="700" height="36" rx="10" fill="#111C2E" stroke="#24486F"/><text x="46" y="223" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" fill="#9FB3C8">Projects appear here once their pipelines pass.</text><text x="760" y="186" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#9FB3C8" letter-spacing="0.6">COMMITS PER WEEK · LAST 12 WEEKS</text><rect x="764.0" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="798.2" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="832.3" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="866.5" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="900.7" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="934.8" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="969.0" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="1003.2" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="1037.3" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="1071.5" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="1105.7" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect><rect x="1139.8" y="293.0" width="26.2" height="3.0" rx="4" fill="#22D3EE"><title>0 commits</title></rect>
+</svg>
