@@ -11,6 +11,9 @@
 ![Location](https://img.shields.io/badge/Location-India-138808?style=for-the-badge&logo=googlemaps&logoColor=white)
 [![Open to roles](https://img.shields.io/badge/Open%20to-DevOps%20roles-2F9BFF?style=for-the-badge)](#contact)
 
+<!-- themes:start -->
+<!-- themes:end -->
+
 </div>
 
 <picture>
