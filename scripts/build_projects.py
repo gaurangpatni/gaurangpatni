@@ -33,7 +33,7 @@ DASHBOARD = """<picture>
   <img alt="Live engineering dashboard: featured pipelines passing, contributions, current streak, merged pull requests, last disaster-recovery drill and a contribution heatmap" src="assets/dashboard-dark.svg" width="100%">
 </picture>
 
-*Rebuilt every morning by a [GitHub Actions workflow](.github/workflows/dashboard.yml) from public GitHub data. No number is typed by hand.*"""
+*Rebuilt every morning by a [GitHub Actions workflow]({workflow_url}) from public GitHub data. No number is typed by hand.*"""
 
 
 # ---------------------------------------------------------------- status
@@ -121,9 +121,10 @@ def replace_section(readme: str, section: str, start: str = START, end: str = EN
     return pattern.sub(lambda _: section, readme, count=1)
 
 
-def render_dashboard(live: set[str]) -> str:
+def render_dashboard(live: set[str], user: str = "") -> str:
     """The dashboard is shown once at least one project is published; an all-empty dashboard helps nobody."""
-    return "\n".join([DASH_START, DASHBOARD if live else "", DASH_END]).replace("\n\n" + DASH_END, "\n" + DASH_END)
+    block = DASHBOARD.format(workflow_url=f"https://github.com/{user}/{user}/actions/workflows/dashboard.yml")
+    return "\n".join([DASH_START, block if live else "", DASH_END]).replace("\n\n" + DASH_END, "\n" + DASH_END)
 
 
 def main() -> None:
@@ -146,7 +147,7 @@ def main() -> None:
 
     readme_path = ROOT / "README.md"
     readme = replace_section(readme_path.read_text(encoding="utf-8"), render_section(user, projects, live))
-    readme = replace_section(readme, render_dashboard(live), DASH_START, DASH_END)
+    readme = replace_section(readme, render_dashboard(live, user), DASH_START, DASH_END)
     readme_path.write_text(readme, encoding="utf-8")
     (ROOT / "assets").mkdir(exist_ok=True)
     (ROOT / "assets" / "projects-live.json").write_text(json.dumps(sorted(live)), encoding="utf-8")

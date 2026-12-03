@@ -26,7 +26,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from themes import FONT, MONO, variants  # noqa: E402
+from themes import FONT, LABELS, MONO, PALETTES, variants  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 W = 1200
@@ -95,15 +95,17 @@ def heading(c: dict, text: str, sub: str = "", y: int = 34) -> str:
 
 
 # ---------------------------------------------------------------- banner
-PORTRAIT = Path(__file__).with_name("portrait.txt")
-SCREEN = {"bg": "#07111f", "edge": "#1f3a5c"}  # the portrait screen stays dark in every theme
+PORTRAIT = Path(__file__).with_name("portrait.txt")              # light characters, for dark themes
+PORTRAIT_LIGHT = Path(__file__).with_name("portrait-light.txt")  # dark characters, for light themes
 
 
 def portrait(c: dict, x: int, y: int, w: int, h: int) -> tuple[str, str]:
     """ASCII portrait on a small dark screen: rows fade in, colours sweep, a scan line passes."""
-    if not PORTRAIT.exists():
+    light = c.get("scheme") == "light"
+    source = PORTRAIT_LIGHT if light and PORTRAIT_LIGHT.exists() else PORTRAIT
+    if not source.exists():
         return "", ""
-    lines = PORTRAIT.read_text(encoding="utf-8").rstrip("\n").split("\n")
+    lines = source.read_text(encoding="utf-8").rstrip("\n").split("\n")
     cols = max(map(len, lines))
     pad = 12
     fs = (h - 2 * pad) / len(lines)
@@ -118,7 +120,7 @@ def portrait(c: dict, x: int, y: int, w: int, h: int) -> tuple[str, str]:
             f'<clipPath id="scr"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14"/></clipPath>'
             f'<linearGradient id="scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["accent2"]}" stop-opacity="0"/>'
             f'<stop offset="1" stop-color="{c["accent2"]}" stop-opacity="0.16"/></linearGradient></defs>'
-            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{SCREEN["bg"]}" stroke="{SCREEN["edge"]}" stroke-width="1.5"/>')
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{c["card"] if light else c["bg1"]}" stroke="{c["stroke"]}" stroke-width="1.5"/>')
     # corner brackets, like a camera viewfinder
     k = 14
     for cx, cy, dx, dy in ((x + 8, y + 8, 1, 1), (x + w - 8, y + 8, -1, 1), (x + 8, y + h - 8, 1, -1), (x + w - 8, y + h - 8, -1, -1)):
@@ -127,7 +129,7 @@ def portrait(c: dict, x: int, y: int, w: int, h: int) -> tuple[str, str]:
         f'<text x="{tx:.1f}" y="{y + pad + (i + 0.82) * fs:.2f}" textLength="{tw:.1f}" lengthAdjust="spacingAndGlyphs" class="pl" '
         f'style="animation-delay:{i * 0.03:.2f}s" xml:space="preserve">{escape(line.ljust(cols))}</text>'
         for i, line in enumerate(lines))
-    body += (f'<g clip-path="url(#scr)"><g class="glow" filter="url(#glow)" font-family="{MONO}" font-size="{fs:.2f}" font-weight="700" fill="url(#pg)">{rows}</g>'
+    body += (f'<g clip-path="url(#scr)"><g class="glow"{' stroke="url(#pg)" stroke-width="0.35"' if light else ' filter="url(#glow)"'} font-family="{MONO}" font-size="{fs:.2f}" font-weight="700" fill="url(#pg)">{rows}</g>'
              f'<rect x="{x}" y="{y - 28}" width="{w}" height="28" fill="url(#scan)" class="scan rm-hide"/></g>')
     style = f"""
   .pl {{ animation: rowin .5s ease-out both; }}
@@ -290,56 +292,133 @@ def whoami(cfg: dict, c: dict) -> str:
     style = """
   .fade { animation: fadein .8s ease-out both; }
   .line { animation: fadein .35s ease-out both; }
-  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadein { from { opacity: .2; } to { opacity: 1; } }
   .cursor { animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }"""
     return frame(W, h, c, "whoami: " + "; ".join(f"{k}: {v}" for k, v in rows), body, style, radius=14)
 
 
 # ---------------------------------------------------------------- impact cards
+COUNT_FRAMES = 6      # the big number counts up in this many steps
+COUNT_SECONDS = 1.2
+
+
+def count_up(x: float, y: float, values: list[str], delay: float, color: str) -> str:
+    """Big number that counts up once: one <text> per step, shown in turn; the last one stays.
+
+    Without animation (reduced motion) only the final value is visible.
+    """
+    out = ""
+    last = len(values) - 1
+    for k, v in enumerate(values):
+        out += (f'<text x="{x:.1f}" y="{y}" font-family="{FONT}" font-size="40" font-weight="800" fill="{color}" '
+                f'opacity="{1 if k == last else 0}" class="n{k}" style="animation-delay:{delay:.2f}s">{escape(v)}</text>')
+    return out
+
+
+def count_keyframes() -> str:
+    step = 100 / COUNT_FRAMES
+    css = ""
+    for k in range(COUNT_FRAMES):
+        s, e = k * step, (k + 1) * step
+        if k == COUNT_FRAMES - 1:
+            frames = f"0%,{s - 0.01:.2f}% {{ opacity:0; }} {s:.2f}%,100% {{ opacity:1; }}"
+        elif k == 0:
+            frames = f"0%,{e - 0.01:.2f}% {{ opacity:1; }} {e:.2f}%,100% {{ opacity:0; }}"
+        else:
+            frames = f"0%,{s - 0.01:.2f}% {{ opacity:0; }} {s:.2f}%,{e - 0.01:.2f}% {{ opacity:1; }} {e:.2f}%,100% {{ opacity:0; }}"
+        css += f"\n  .n{k} {{ animation: n{k} {COUNT_SECONDS}s linear both; }} @keyframes n{k} {{ {frames} }}"
+    return css
+
+
+def steps(final: float, fmt) -> list[str]:
+    return [fmt(final * k / (COUNT_FRAMES - 1)) for k in range(COUNT_FRAMES)]
+
+
 def impact(cfg: dict, c: dict) -> str:
     items = cfg["impact"]
     n = len(items)
     gap, x0, y0 = 16, 30, 54
     cw = (W - 2 * x0 - gap * (n - 1)) / n
-    ch = 230
+    ch = 236
     h = y0 + ch + 26
     body = heading(c, "Measured results from real work", "before → after, from production and test data")
+    defs = ('<linearGradient id="gloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>'
+            '<stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>')
     for i, it in enumerate(items):
         x = x0 + i * (cw + gap)
         d = 0.15 + i * 0.18
+        perim = 2 * (cw + ch)
         body += (f'<g class="card" style="animation-delay:{d:.2f}s">'
                  f'<rect x="{x:.1f}" y="{y0}" width="{cw:.1f}" height="{ch}" rx="14" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
+                 # a short bright segment travels round the card border
+                 f'<rect x="{x:.1f}" y="{y0}" width="{cw:.1f}" height="{ch}" rx="14" fill="none" stroke="url(#shine)" stroke-width="2" '
+                 f'stroke-linecap="round" stroke-dasharray="90 {perim - 90:.0f}" class="orbit rm-hide" style="animation-delay:{-i * 1.6:.1f}s;--p:{perim:.0f}"/>'
                  f'<circle cx="{x + 34:.1f}" cy="{y0 + 34}" r="20" fill="{c["bg1"]}" stroke="{c["accent"]}" stroke-width="1.5"/>'
+                 f'<circle cx="{x + 34:.1f}" cy="{y0 + 34}" r="20" fill="none" stroke="{c["accent2"]}" stroke-width="2" class="ping rm-hide" style="animation-delay:{d + 1.6:.2f}s"/>'
                  + icon(it["icon"], x + 22, y0 + 22, 24, c["accent2"])
                  + f'<text x="{x + 64:.1f}" y="{y0 + 39}" font-family="{FONT}" font-size="15" font-weight="700" fill="{c["text"]}">{escape(it["title"])}</text>')
         bx, bw = x + 20, cw - 40
         if it["kind"] == "reduce":
             pct = round((1 - it["after"] / it["before"]) * 100)
-            label = it.get("label") or f'{it["before"]} → {it["after"]} {it["unit"]}'
-            big = f'−{pct}%'
             frac = it["after"] / it["before"]
-            body += (f'<text x="{x + 20:.1f}" y="{y0 + 98}" font-family="{FONT}" font-size="40" font-weight="800" fill="{c["ok"]}">{big}</text>'
-                     f'<text x="{x + 20:.1f}" y="{y0 + 122}" font-family="{FONT}" font-size="13.5" font-weight="600" fill="{c["text"]}">{escape(label)}</text>'
-                     f'<rect x="{bx:.1f}" y="{y0 + 138}" width="{bw:.1f}" height="9" rx="4.5" fill="{c["grid"]}"/>'
-                     f'<text x="{bx + bw:.1f}" y="{y0 + 134}" text-anchor="end" font-family="{FONT}" font-size="10.5" fill="{c["muted"]}">before</text>'
-                     f'<rect x="{bx:.1f}" y="{y0 + 154}" width="{bw * frac:.1f}" height="9" rx="4.5" fill="url(#shine)" class="grow" style="animation-delay:{d + 0.4:.2f}s"/>'
-                     f'<text x="{bx + bw * frac + 6:.1f}" y="{y0 + 162}" font-family="{FONT}" font-size="10.5" fill="{c["muted"]}">after</text>')
+            label = it.get("label") or f'{it["before"]} → {it["after"]} {it["unit"]}'
+            ratio = it["before"] / it["after"]
+            pill = f'{ratio:.0f}× {"faster" if it["unit"] in ("min", "h") else "less"}'
+            pw = 18 + 7.2 * len(pill)
+            body += (count_up(x + 20, y0 + 100, steps(pct, lambda v: f"−{round(v)}%"), d + 0.3, c["ok"])
+                     + f'<rect x="{x + cw - 20 - pw:.1f}" y="{y0 + 70}" width="{pw:.1f}" height="24" rx="12" fill="{c["bg1"]}" stroke="{c["ok"]}" class="pop" style="animation-delay:{d + 1.5:.2f}s"/>'
+                     f'<text x="{x + cw - 20 - pw / 2:.1f}" y="{y0 + 86.5}" text-anchor="middle" font-family="{FONT}" font-size="12" font-weight="700" fill="{c["ok"]}" class="pop" style="animation-delay:{d + 1.5:.2f}s">{escape(pill)}</text>'
+                     f'<text x="{x + 20:.1f}" y="{y0 + 124}" font-family="{FONT}" font-size="13.5" font-weight="600" fill="{c["text"]}">{escape(label)}</text>'
+                     # before: full bar; after: starts as long as "before" and shrinks to its real length
+                     f'<text x="{bx:.1f}" y="{y0 + 146}" font-family="{FONT}" font-size="10.5" fill="{c["muted"]}">before</text>'
+                     f'<rect x="{bx + 40:.1f}" y="{y0 + 138}" width="{bw - 40:.1f}" height="9" rx="4.5" fill="{c["grid"]}"/>'
+                     f'<text x="{bx:.1f}" y="{y0 + 165}" font-family="{FONT}" font-size="10.5" fill="{c["muted"]}">after</text>'
+                     f'<clipPath id="bar{i}"><rect x="{bx + 40:.1f}" y="{y0 + 157}" width="{(bw - 40) * frac:.1f}" height="9" rx="4.5"/></clipPath>'
+                     f'<rect x="{bx + 40:.1f}" y="{y0 + 157}" width="{(bw - 40) * frac:.1f}" height="9" rx="4.5" fill="url(#shine)" class="shrink" '
+                     f'style="animation-delay:{d + 0.3:.2f}s;--from:{1 / frac:.3f}"/>'
+                     f'<g clip-path="url(#bar{i})"><rect x="{bx + 40:.1f}" y="{y0 + 157}" width="30" height="9" fill="url(#gloss)" class="gloss rm-hide" style="animation-delay:{d + 2:.2f}s;--w:{(bw - 40) * frac + 30:.0f}px"/></g>')
         else:
-            frac = it["value"] / 100
-            body += (f'<text x="{x + 20:.1f}" y="{y0 + 98}" font-family="{FONT}" font-size="40" font-weight="800" fill="{c["ok"]}">{it["value"]}{escape(it["unit"])}</text>'
-                     f'<text x="{x + 20:.1f}" y="{y0 + 122}" font-family="{FONT}" font-size="13.5" font-weight="600" fill="{c["text"]}">measured in a 200-hour test</text>'
-                     f'<rect x="{bx:.1f}" y="{y0 + 146}" width="{bw:.1f}" height="9" rx="4.5" fill="{c["grid"]}"/>'
-                     f'<rect x="{bx:.1f}" y="{y0 + 146}" width="{bw * frac:.1f}" height="9" rx="4.5" fill="url(#shine)" class="grow" style="animation-delay:{d + 0.4:.2f}s"/>')
-        body += (f'<text x="{x + 20:.1f}" y="{y0 + 192}" font-family="{FONT}" font-size="12" font-weight="600" fill="{c["accent2"]}">{escape(it["where"])}</text>'
-                 + "".join(f'<text x="{x + 20:.1f}" y="{y0 + 210 + k * 14}" font-family="{FONT}" font-size="11.5" fill="{c["muted"]}">{escape(t)}</text>'
+            v = it["value"]
+            body += (count_up(x + 20, y0 + 100, steps(v, lambda t: f"{t:.1f}{it['unit']}" if t else f"0{it['unit']}"), d + 0.3, c["ok"])
+                     + f'<text x="{x + 20:.1f}" y="{y0 + 124}" font-family="{FONT}" font-size="13.5" font-weight="600" fill="{c["text"]}">measured in a 200-hour test</text>')
+            # heartbeat line: the service is alive and monitored
+            mid, top = y0 + 152, y0 + 138
+            seg = bw / 4
+            pts = []
+            for k in range(4):
+                sx = bx + k * seg
+                pts += [f"{sx:.1f},{mid}", f"{sx + seg * .35:.1f},{mid}", f"{sx + seg * .45:.1f},{top}",
+                        f"{sx + seg * .55:.1f},{mid + 12}", f"{sx + seg * .65:.1f},{mid}"]
+            pts.append(f"{bx + bw:.1f},{mid}")
+            path = "M" + " L".join(pts)
+            body += (f'<path d="{path}" fill="none" stroke="{c["grid"]}" stroke-width="2" stroke-linejoin="round"/>'
+                     f'<path d="{path}" fill="none" stroke="{c["ok"]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" '
+                     f'stroke-dasharray="60 {bw * 2:.0f}" class="beat rm-hide" style="--len:{bw * 2 + 60:.0f}"/>'
+                     f'<rect x="{bx:.1f}" y="{y0 + 168}" width="{bw:.1f}" height="5" rx="2.5" fill="{c["grid"]}"/>'
+                     f'<rect x="{bx:.1f}" y="{y0 + 168}" width="{bw * v / 100:.1f}" height="5" rx="2.5" fill="url(#shine)" class="grow" style="animation-delay:{d + 0.3:.2f}s"/>')
+        body += (f'<text x="{x + 20:.1f}" y="{y0 + 198}" font-family="{FONT}" font-size="12" font-weight="600" fill="{c["accent2"]}">{escape(it["where"])}</text>'
+                 + "".join(f'<text x="{x + 20:.1f}" y="{y0 + 216 + k * 14}" font-family="{FONT}" font-size="11.5" fill="{c["muted"]}">{escape(t)}</text>'
                            for k, t in enumerate(wrap(it["how"], 40)[:2]))
                  + '</g>')
+    body = f"<defs>{defs}</defs>" + body
     style = """
   .card { animation: up .7s ease-out both; }
   @keyframes up { from { opacity: .2; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .shrink { animation: shrink 1.4s cubic-bezier(.3,.6,.2,1) both; transform-box: fill-box; transform-origin: left center; }
+  @keyframes shrink { from { transform: scaleX(var(--from)); } to { transform: scaleX(1); } }
   .grow { animation: grow 1.4s cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: left center; }
-  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }"""
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .pop { animation: pop .5s ease-out both; transform-box: fill-box; transform-origin: center; }
+  @keyframes pop { from { opacity: .2; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+  .orbit { opacity: .9; animation: orbit 6.4s linear infinite; }
+  @keyframes orbit { to { stroke-dashoffset: calc(-1 * var(--p)); } }
+  .ping { opacity: 0; animation: ping 3.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes ping { 0% { opacity: .8; transform: scale(1); } 40% { opacity: 0; transform: scale(1.45); } 100% { opacity: 0; } }
+  .gloss { animation: gloss 3s ease-in-out infinite; }
+  @keyframes gloss { 0% { transform: translateX(-30px); } 60%,100% { transform: translateX(var(--w)); } }
+  .beat { animation: beat 2.4s linear infinite; }
+  @keyframes beat { from { stroke-dashoffset: 60; } to { stroke-dashoffset: calc(-1 * var(--len)); } }""" + count_keyframes()
     alt = "Measured results: " + "; ".join(
         f'{i["title"]} {i.get("label") or (str(i["before"]) + " to " + str(i["after"]) + " " + i["unit"]) if i["kind"] == "reduce" else str(i["value"]) + i["unit"]} ({i["where"]})'
         for i in items)
@@ -495,19 +574,61 @@ def quote(cfg: dict, c: dict, today: date) -> str:
     return frame(W, h, c, f'"{q["text"]}" — {q["author"]}, {q["source"]}', body, style)
 
 
+# ---------------------------------------------------------------- theme switcher chips
+def chip(name: str, active: bool = False) -> str:
+    """Small pill for the README theme switcher: three accent dots and the theme name."""
+    auto = name == "auto"
+    c = PALETTES["dark" if auto else name]
+    label = "Auto" if auto else LABELS[name]
+    w, h = round(52 + 7.6 * len(label)), 28
+    dots = ""
+    if auto:  # half dark, half light: follows the viewer's setting
+        dots = (f'<circle cx="16" cy="14" r="6.5" fill="{PALETTES["light"]["bg1"]}" stroke="{c["muted"]}"/>'
+                f'<path d="M16,7.5 A6.5,6.5 0 0 1 16,20.5 z" fill="{c["grid"]}"/>'
+                f'<circle cx="30" cy="14" r="4" fill="{c["accent"]}"/>')
+    else:
+        dots = "".join(f'<circle cx="{12 + i * 9}" cy="14" r="4" fill="{c[k]}"/>' for i, k in enumerate(("accent", "accent2", "accent3")))
+    ring = c["accent2"] if active else c["stroke"]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{escape(label)} theme{" (current)" if active else ""}"><title>{escape(label)} theme</title>'
+            f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="13" fill="{c["bg1"]}" stroke="{ring}" stroke-width="{2 if active else 1}"/>'
+            f'{dots}<text x="40" y="18.5" font-family="{FONT}" font-size="12.5" font-weight="{700 if active else 600}" fill="{c["text"]}">{escape(label)}</text></svg>\n')
+
+
 # ---------------------------------------------------------------- main
-def build(cfg: dict, out: Path, today: date | None = None) -> list[str]:
+MAKERS = {"banner": banner, "value": value_flow, "whoami": whoami, "impact": impact,
+          "stack": stack, "pipeline": pipeline, "education": education}
+
+
+def build(cfg: dict, out: Path, today: date | None = None, all_themes: bool = True) -> list[str]:
+    """Write the README images (-dark/-light) and, with all_themes, one full set per theme for the theme pages."""
     today = today or date.today()
     out.mkdir(exist_ok=True)
     written = []
-    makers = {"banner": banner, "value": value_flow, "whoami": whoami, "impact": impact,
-              "stack": stack, "pipeline": pipeline, "education": education}
     for mode, palette in variants(cfg.get("theme", "auto")).items():
-        for name, fn in makers.items():
+        for name, fn in MAKERS.items():
             (out / f"{name}-{mode}.svg").write_text(fn(cfg, palette), encoding="utf-8")
             written.append(f"{name}-{mode}.svg")
         (out / f"quote-{mode}.svg").write_text(quote(cfg, palette, today), encoding="utf-8")
         written.append(f"quote-{mode}.svg")
+    if not all_themes:
+        return written
+    chips = out / "themes" / "chips"
+    chips.mkdir(parents=True, exist_ok=True)
+    for theme in ["auto", *LABELS]:
+        for active in (False, True):
+            rel = f"themes/chips/{theme}{'-active' if active else ''}.svg"
+            (out / rel).write_text(chip(theme, active), encoding="utf-8")
+            written.append(rel)
+    for theme in LABELS:
+        folder = out / "themes" / theme
+        folder.mkdir(parents=True, exist_ok=True)
+        palette = PALETTES[theme]
+        for name, fn in MAKERS.items():
+            (folder / f"{name}.svg").write_text(fn(cfg, palette), encoding="utf-8")
+            written.append(f"themes/{theme}/{name}.svg")
+        (folder / "quote.svg").write_text(quote(cfg, palette, today), encoding="utf-8")
+        written.append(f"themes/{theme}/quote.svg")
     return written
 
 
