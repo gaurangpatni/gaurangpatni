@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_assets as ba  # noqa: E402
-from themes import THEME_NAMES, variants  # noqa: E402
+from themes import LABELS, PALETTES, THEME_NAMES, variants  # noqa: E402
 
 CFG = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
 
@@ -21,7 +21,7 @@ class AssetTests(unittest.TestCase):
         for theme in ["auto", *THEME_NAMES]:
             cfg = dict(CFG, theme=theme)
             with tempfile.TemporaryDirectory() as tmp:
-                written = ba.build(cfg, Path(tmp), date(2026, 12, 3))
+                written = ba.build(cfg, Path(tmp), date(2026, 12, 3), all_themes=False)
                 self.assertEqual(len(written), 16)
                 for name in written:
                     minidom.parse(str(Path(tmp) / name))
@@ -49,6 +49,20 @@ class AssetTests(unittest.TestCase):
             else:
                 self.assertLessEqual(item["value"], 100)
 
+    def test_every_theme_gets_a_full_valid_set_and_chips(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            written = ba.build(CFG, Path(tmp), date(2026, 12, 3))
+            self.assertEqual(len(written), 16 + 2 * (len(LABELS) + 1) + 8 * len(LABELS))
+            for name in written:
+                minidom.parse(str(Path(tmp) / name))
+
+    def test_every_palette_has_the_same_keys_and_a_label(self):
+        keys = set(PALETTES["dark"])
+        for name, palette in PALETTES.items():
+            self.assertEqual(set(palette), keys, name)
+            self.assertIn(palette["scheme"], ("dark", "light"))
+        self.assertEqual(set(LABELS), set(PALETTES))
+
 
 class PortraitTests(unittest.TestCase):
     def test_banner_has_portrait_and_stays_valid(self):
@@ -56,6 +70,13 @@ class PortraitTests(unittest.TestCase):
             svg = ba.banner(CFG, variants("auto")[name])
             minidom.parseString(svg)
             self.assertIn('class="pl"', svg)
+
+    def test_light_themes_use_the_light_portrait(self):
+        dark_rows = ba.PORTRAIT.read_text(encoding="utf-8").split("\n")[10].strip()
+        light_rows = ba.PORTRAIT_LIGHT.read_text(encoding="utf-8").split("\n")[10].strip()
+        self.assertNotEqual(dark_rows, light_rows)
+        self.assertIn(light_rows[:20], ba.banner(CFG, PALETTES["rosepine"]))
+        self.assertIn(dark_rows[:20], ba.banner(CFG, PALETTES["dracula"]))
 
     def test_banner_without_portrait_file(self):
         with mock.patch.object(ba, "PORTRAIT", ROOT / "missing.txt"):
