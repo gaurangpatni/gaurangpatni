@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+preview-*.html
+CLAUDE_CODE_PROMPT.md
+publish.py

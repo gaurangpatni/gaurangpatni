@@ -1,0 +1,117 @@
+{
+  "username": "gaurangpatni",
+  "dr_repo": "azure-backup-dr-automation",
+  "_projects_note": "Display order. 'featured': true = card at the top (keep the same six as your pinned repos). 'workflow' = GitHub Actions file that must have passed once before the project is shown. 'workflow': null = design-only repo, shown once it has a README.",
+  "projects": [
+    {
+      "repo": "saas-zero-downtime-release",
+      "title": "SaaS Zero-Downtime Release",
+      "area": "Software product",
+      "featured": true,
+      "workflow": "ci.yml",
+      "problem": "Every release of a subscription product takes the site down for paying customers, and rolling back is slow and risky.",
+      "build": "Terraform for App Service with staging and production slots, PostgreSQL, Key Vault and Application Insights, plus a multi-stage Azure Pipeline with approvals and a database migration step.",
+      "shows": "zero-downtime releases with swap with preview, environment approvals, and rollback by swapping back."
+    },
+    {
+      "repo": "ai-terraform-plan-reviewer",
+      "title": "AI Terraform Plan Reviewer",
+      "area": "AI for operations",
+      "featured": true,
+      "workflow": "ci.yml",
+      "problem": "Managers and architects approve Terraform plans they can't easily read.",
+      "build": "On every pull request, Python reads the Terraform plan and the cost estimate, and an LLM posts a plain-English risk summary: what gets deleted, what becomes public, and the cost change.",
+      "shows": "an LLM in CI with guardrails. It only comments; a person still approves."
+    },
+    {
+      "repo": "devsecops-secure-pipeline",
+      "title": "DevSecOps Secure Pipeline",
+      "area": "Security",
+      "featured": true,
+      "workflow": "ci.yml",
+      "problem": "Leaked secrets, vulnerable libraries and misconfigured infrastructure reach production and are found in an audit, not in review.",
+      "build": "Reusable Azure Pipelines templates: secret scan, Checkov, Trivy, dependency check, OWASP ZAP baseline scan, SBOM, and a quality gate that blocks the release.",
+      "shows": "security checks as release gates, applied to a real pipeline."
+    },
+    {
+      "repo": "azure-finops-guardrails",
+      "title": "Azure FinOps Guardrails",
+      "area": "Cost",
+      "featured": true,
+      "workflow": "ci.yml",
+      "problem": "Cloud cost is discovered after the bill arrives, and dev and test resources run all night and all weekend.",
+      "build": "Cost estimate on every pull request, budgets and anomaly alerts, tag-based start/stop schedules, an orphaned-resource report, required cost tags, and log ingestion tuning.",
+      "shows": "cost caught before deployment and idle spend switched off automatically."
+    },
+    {
+      "repo": "booking-platform-peak-ready",
+      "title": "Peak-Ready Booking Platform",
+      "area": "Service industry",
+      "featured": true,
+      "workflow": "ci.yml",
+      "problem": "Festive and wedding-season traffic spikes crash a hotel booking site, and every minute down is lost bookings.",
+      "build": "Front Door with WAF, zone-redundant App Service with autoscale and zone-redundant PostgreSQL in Terraform, plus a load test in the pipeline and a database failover drill.",
+      "shows": "capacity proven by a load test instead of guessed, and scaling back down after the peak."
+    },
+    {
+      "repo": "azure-terraform-landing-zone",
+      "title": "Azure Terraform Landing Zone",
+      "area": "Foundation",
+      "featured": true,
+      "workflow": "terraform.yml",
+      "problem": "Teams build Azure environments by hand and each one ends up different.",
+      "build": "Hub-and-spoke network, Key Vault and Log Analytics as reusable Terraform modules, separate dev and prod, remote state in Azure Storage.",
+      "shows": "reusable modules, a Checkov scan and Terraform plan on every pull request, and passwordless Azure login (OIDC)."
+    },
+    {
+      "repo": "azure-backup-dr-automation",
+      "title": "Azure Backup & DR Automation",
+      "area": "Disaster recovery",
+      "featured": false,
+      "workflow": "terraform.yml",
+      "problem": "Backups are taken every night but nobody has ever restored one.",
+      "build": "Daily VM backup, Site Recovery to a second region, failed-backup alerts, and a Python test that restores the backup and reports RPO and RTO.",
+      "shows": "recovery time measured instead of assumed."
+    },
+    {
+      "repo": "plant-telemetry-platform",
+      "title": "Plant Telemetry Platform",
+      "area": "Manufacturing",
+      "featured": false,
+      "workflow": "ci.yml",
+      "problem": "Machine data stays on the shop floor, so downtime is noticed late.",
+      "build": "IoT Hub, Stream Analytics, Azure SQL and an App Service dashboard on private endpoints, with a Python device simulator.",
+      "shows": "plant data in the cloud while plant equipment stays off the internet."
+    },
+    {
+      "repo": "azure-alerting-escalation",
+      "title": "Alerting & Escalation as Code",
+      "area": "Monitoring",
+      "featured": false,
+      "workflow": "ci.yml",
+      "problem": "Noisy alerts get ignored until one of them is an outage.",
+      "build": "Alerts, action groups and maintenance-window suppression in Terraform, Logic App escalation to Teams and then email/SMS, a runbook link in every alert, and a monthly alert-noise report.",
+      "shows": "fewer alerts, each one actionable and owned."
+    },
+    {
+      "repo": "ai-incident-triage-agent",
+      "title": "AI Incident Triage Agent",
+      "area": "AI for operations",
+      "featured": false,
+      "workflow": "ci.yml",
+      "problem": "The first 30 minutes of an incident go on collecting logs, metrics and recent changes.",
+      "build": "When an alert fires, a Python agent gathers context through the Azure MCP Server with read-only access and posts a likely cause and the matching runbook to Teams.",
+      "shows": "agentic AI with least privilege: it suggests, a person acts."
+    },
+    {
+      "repo": "enterprise-migration-reference",
+      "title": "Enterprise Migration Reference",
+      "area": "Architecture (design only)",
+      "featured": false,
+      "workflow": null,
+      "problem": "Moving 100+ applications without a plan creates outages and cost surprises.",
+      "build": "Migration waves, 6R decisions per application, architecture decision records and a Cloud Adoption Framework mapping.",
+      "shows": "architecture planning, clearly labelled as a reference design."
+    }
+  ]
+}
