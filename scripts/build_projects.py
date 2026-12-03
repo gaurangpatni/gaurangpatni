@@ -26,6 +26,14 @@ from build_dashboard import GitHub  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 START, END = "<!-- projects:start -->", "<!-- projects:end -->"
+DASH_START, DASH_END = "<!-- dashboard:start -->", "<!-- dashboard:end -->"
+DASHBOARD = """<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/dashboard-light.svg">
+  <img alt="Live engineering dashboard: featured pipelines passing, contributions, current streak, merged pull requests, last disaster-recovery drill and a contribution heatmap" src="assets/dashboard-dark.svg" width="100%">
+</picture>
+
+*Rebuilt every morning by a [GitHub Actions workflow](.github/workflows/dashboard.yml) from public GitHub data. No number is typed by hand.*"""
 
 
 # ---------------------------------------------------------------- status
@@ -93,20 +101,29 @@ def render_section(user: str, projects: list[dict], live: set[str]) -> str:
             out.append(f"| [{cell(p['title'])}](https://github.com/{user}/{p['repo']}) | {cell(p['area'])} "
                        f"| {cell(p['problem'])} | {cell(p['shows'][:1].upper() + p['shows'][1:])} |")
         out.append("")
-    if planned:
+    if planned and not shown:
         nxt = planned[0]
-        out.append(f"<sub>Building in public: {len(shown)} of {len(projects)} projects published. "
-                   f"Next: <b>{nxt['title']}</b> ({nxt['area']}). "
-                   f"Each one appears here automatically when its pipeline passes.</sub>")
+        out.append(f"*First project in progress: **{nxt['title']}** ({nxt['area']}). "
+                   f"Projects appear here automatically when their pipelines pass.*")
+    elif planned:
+        nxt = planned[0]
+        out.append(f"*Building in public: {len(shown)} of {len(projects)} projects published. "
+                   f"Next: **{nxt['title']}** ({nxt['area']}). "
+                   f"Each one appears here automatically when its pipeline passes.*")
     out.append(END)
     return "\n".join(out)
 
 
-def replace_section(readme: str, section: str) -> str:
-    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
+def replace_section(readme: str, section: str, start: str = START, end: str = END) -> str:
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
     if not pattern.search(readme):
-        raise SystemExit("README.md has no <!-- projects:start --> / <!-- projects:end --> markers")
+        raise SystemExit(f"README.md has no {start} / {end} markers")
     return pattern.sub(lambda _: section, readme, count=1)
+
+
+def render_dashboard(live: set[str]) -> str:
+    """The dashboard is shown once at least one project is published; an all-empty dashboard helps nobody."""
+    return "\n".join([DASH_START, DASHBOARD if live else "", DASH_END]).replace("\n\n" + DASH_END, "\n" + DASH_END)
 
 
 def main() -> None:
@@ -128,8 +145,9 @@ def main() -> None:
                 live.add(p["repo"])
 
     readme_path = ROOT / "README.md"
-    readme_path.write_text(replace_section(readme_path.read_text(encoding="utf-8"),
-                                           render_section(user, projects, live)), encoding="utf-8")
+    readme = replace_section(readme_path.read_text(encoding="utf-8"), render_section(user, projects, live))
+    readme = replace_section(readme, render_dashboard(live), DASH_START, DASH_END)
+    readme_path.write_text(readme, encoding="utf-8")
     (ROOT / "assets").mkdir(exist_ok=True)
     (ROOT / "assets" / "projects-live.json").write_text(json.dumps(sorted(live)), encoding="utf-8")
     print(f"{len(live)} of {len(projects)} projects published")

@@ -1,9 +1,10 @@
 """Build the live engineering dashboard (dark and light SVG) from public GitHub data.
 
 Runs daily in GitHub Actions (.github/workflows/dashboard.yml) with the
-workflow's own GITHUB_TOKEN, so there is no personal token, no third-party
-service and no rate-limited public instance. Every number is fetched, never
-typed by hand. Standard library only.
+workflow's own GITHUB_TOKEN: no personal token, no third-party stats service,
+no rate-limited public instance. Every number is fetched, never typed by hand.
+Colours follow profile.json -> "theme" (see scripts/themes.py).
+Standard library only.
 
 Local test without network:  python scripts/build_dashboard.py --sample
 """
@@ -19,23 +20,17 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from themes import FONT, variants  # noqa: E402
+from build_assets import icon  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://api.github.com"
-WEEKS = 12
-
-THEMES = {
-    "dark": {"bg": "#0B1220", "card": "#111C2E", "stroke": "#24486F", "text": "#F5F8FF",
-             "muted": "#9FB3C8", "accent": "#2F9BFF", "accent2": "#22D3EE",
-             "ok": "#3FB950", "bad": "#F85149", "warn": "#D29922", "none": "#6E7F94"},
-    "light": {"bg": "#F4F8FF", "card": "#FFFFFF", "stroke": "#9CC3EE", "text": "#0B1F33",
-              "muted": "#47607A", "accent": "#0A66C2", "accent2": "#0891B2",
-              "ok": "#1A7F37", "bad": "#CF222E", "warn": "#9A6700", "none": "#6E7781"},
-}
-FONT = "'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif"
+HEAT_WEEKS = 20
 
 
 # ---------------------------------------------------------------- GitHub API
@@ -44,22 +39,42 @@ class GitHub:
         self.token = token
         self.calls = 0
 
-    def get(self, path: str, params: dict | None = None) -> tuple[int, object]:
-        url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
-        req = urllib.request.Request(url, headers={
+    def _headers(self) -> dict:
+        return {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
             "User-Agent": "profile-dashboard",
             **({"Authorization": f"Bearer {self.token}"} if self.token else {}),
-        })
+        }
+
+    def get(self, path: str, params: dict | None = None) -> tuple[int, object]:
+        url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
         self.calls += 1
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=self._headers()), timeout=30) as resp:
                 return resp.status, json.loads(resp.read().decode() or "null")
         except urllib.error.HTTPError as err:
             if err.code in (404, 409):  # missing repo/file, or empty repo
                 return err.code, None
             raise
+
+    def graphql(self, query: str, variables: dict) -> dict | None:
+        """GraphQL needs a token; returns None without one or on any error."""
+        if not self.token:
+            return None
+        self.calls += 1
+        req = urllib.request.Request(API + "/graphql", data=json.dumps({"query": query, "variables": variables}).encode(),
+                                     headers={**self._headers(), "Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = json.loads(resp.read().decode())
+                return None if body.get("errors") else body.get("data")
+        except (urllib.error.URLError, ValueError):
+            return None
+
+
+CALENDAR = """query($login: String!) { user(login: $login) { contributionsCollection {
+  contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } } } }"""
 
 
 def dashboard_repos(cfg: dict) -> list[str]:
@@ -73,16 +88,32 @@ def parse_time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def streaks(days: list[tuple[str, int]], today: date) -> tuple[int, int]:
+    """(current, longest) streak of days with at least one contribution.
+
+    The current streak may end yesterday: a streak isn't broken until today is over.
+    """
+    counts = {d: n for d, n in days}
+    longest = run = 0
+    for _, n in sorted(days):
+        run = run + 1 if n > 0 else 0
+        longest = max(longest, run)
+    current = 0
+    day = today if counts.get(today.isoformat(), 0) > 0 else today - timedelta(days=1)
+    while counts.get(day.isoformat(), 0) > 0:
+        current += 1
+        day -= timedelta(days=1)
+    return current, longest
+
+
 def collect(gh: GitHub, cfg: dict, now: datetime) -> dict:
     user = cfg["username"]
-    _, profile = gh.get(f"/users/{user}")
-    data: dict = {"generated": now, "public_repos": (profile or {}).get("public_repos", 0)}
+    data: dict = {"generated": now}
 
     projects = []
     for repo in dashboard_repos(cfg):
         status, info = gh.get(f"/repos/{user}/{repo}")
         if status != 200:
-            projects.append({"name": repo, "exists": False})
             continue
         branch = info.get("default_branch", "main")
         _, runs = gh.get(f"/repos/{user}/{repo}/actions/runs", {"branch": branch, "per_page": 1})
@@ -91,29 +122,22 @@ def collect(gh: GitHub, cfg: dict, now: datetime) -> dict:
         _, release = gh.get(f"/repos/{user}/{repo}/releases/latest")
         projects.append({
             "name": repo,
-            "exists": True,
             "ci": run[0].get("conclusion") or run[0].get("status") or "no runs",
             "last_commit": parse_time(commits[0]["commit"]["committer"]["date"]) if commits else None,
             "release": (release or {}).get("tag_name"),
         })
     data["projects"] = projects
 
-    since = now - timedelta(weeks=WEEKS)
-    weekly = [0] * WEEKS
-    _, repos = gh.get(f"/users/{user}/repos", {"type": "owner", "per_page": 100})
-    for repo in repos or []:
-        if repo.get("fork") or repo["name"] == user:
-            continue  # skip forks and the profile repo (bot updates)
-        for page in (1, 2, 3):
-            _, commits = gh.get(f"/repos/{user}/{repo['name']}/commits",
-                                {"author": user, "since": since.isoformat(), "per_page": 100, "page": page})
-            for c in commits or []:
-                age_weeks = (now - parse_time(c["commit"]["author"]["date"])).days // 7
-                if 0 <= age_weeks < WEEKS:
-                    weekly[WEEKS - 1 - age_weeks] += 1
-            if not commits or len(commits) < 100:
-                break
-    data["weekly_commits"] = weekly
+    cal = gh.graphql(CALENDAR, {"login": user})
+    days: list[tuple[str, int]] = []
+    if cal and cal.get("user"):
+        c = cal["user"]["contributionsCollection"]["contributionCalendar"]
+        data["contributions"] = c["totalContributions"]
+        days = [(d["date"], d["contributionCount"]) for w in c["weeks"] for d in w["contributionDays"]]
+    else:
+        data["contributions"] = None
+    data["days"] = days
+    data["streak"], data["longest"] = streaks(days, now.date()) if days else (0, 0)
 
     merged_since = (now - timedelta(days=90)).date().isoformat()
     _, search = gh.get("/search/issues", {"q": f"author:{user} is:pr is:merged merged:>={merged_since}"})
@@ -163,98 +187,157 @@ def ci_pill(state: str, c: dict) -> tuple[str, str]:
     }.get(state, (state, c["none"]))
 
 
-def tile(x: int, y: int, w: int, label: str, value: str, note: str, c: dict, color: str | None = None) -> str:
-    return f"""
-  <rect x="{x}" y="{y}" width="{w}" height="96" rx="12" fill="{c['card']}" stroke="{c['stroke']}"/>
-  <text x="{x + 16}" y="{y + 26}" font-family="{FONT}" font-size="12" font-weight="600" fill="{c['muted']}" letter-spacing="0.6">{escape(label.upper())}</text>
-  <text x="{x + 16}" y="{y + 62}" font-family="{FONT}" font-size="30" font-weight="700" fill="{color or c['text']}">{escape(value)}</text>
-  <text x="{x + 16}" y="{y + 84}" font-family="{FONT}" font-size="12" fill="{c['muted']}">{escape(note)}</text>"""
+def tile(i: int, x: float, y: int, w: float, ic: str, label: str, value: str, note: str, c: dict, color: str | None = None,
+         ring: float | None = None) -> str:
+    d = 0.15 + i * 0.12
+    out = (f'<g class="tile" style="animation-delay:{d:.2f}s">'
+           f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="112" rx="14" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
+           f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="3" rx="1.5" fill="url(#shine)" opacity="0.9"/>'
+           f'<circle cx="{x + 30:.1f}" cy="{y + 32}" r="16" fill="{c["bg1"]}" stroke="{c["stroke"]}"/>'
+           + icon(ic, x + 20, y + 22, 20, c["accent2"])
+           + f'<text x="{x + 54:.1f}" y="{y + 37}" font-family="{FONT}" font-size="11.5" font-weight="700" fill="{c["muted"]}" letter-spacing="0.8">{escape(label.upper())}</text>'
+           f'<text x="{x + 18:.1f}" y="{y + 80}" font-family="{FONT}" font-size="32" font-weight="800" fill="{color or c["text"]}">{escape(value)}</text>'
+           f'<text x="{x + 18:.1f}" y="{y + 101}" font-family="{FONT}" font-size="11.5" fill="{c["muted"]}">{escape(note)}</text>')
+    if ring is not None:
+        cx, cy, r = x + w - 38, y + 70, 22
+        circ = 2 * 3.1416 * r
+        out += (f'<circle cx="{cx:.1f}" cy="{cy}" r="{r}" fill="none" stroke="{c["grid"]}" stroke-width="6"/>'
+                f'<circle cx="{cx:.1f}" cy="{cy}" r="{r}" fill="none" stroke="{color or c["ok"]}" stroke-width="6" stroke-linecap="round" '
+                f'stroke-dasharray="{circ * ring:.1f} {circ:.1f}" transform="rotate(-90 {cx:.1f} {cy})" class="ring" style="--len:{circ * ring:.1f}"/>')
+    return out + "</g>"
 
 
-def render(data: dict, theme: str) -> str:
-    c = THEMES[theme]
+def heat_start(end: date) -> date:
+    """Sunday that starts the first column, so the last column holds `end`."""
+    return end - timedelta(days=(end.weekday() + 1) % 7 + 7 * (HEAT_WEEKS - 1))
+
+
+def heat_level(n: int, peak: int) -> int:
+    if n <= 0:
+        return 0
+    return min(4, 1 + int(3 * n / max(peak, 1)))
+
+
+def render(data: dict, c: dict, theme_name: str) -> str:
     now = data["generated"]
     w = 1200
+    body = ""
+    # header
+    stamp = now.strftime("%d %b %Y, %H:%M UTC")
+    body += (f'<circle cx="40" cy="34" r="6" fill="{c["ok"]}" class="live"/><circle cx="40" cy="34" r="6" fill="none" stroke="{c["ok"]}" class="halo"/>'
+             f'<text x="56" y="39" font-family="{FONT}" font-size="15" font-weight="800" fill="{c["text"]}" letter-spacing="0.6">LIVE ENGINEERING DASHBOARD</text>'
+             f'<text x="{w - 30}" y="39" text-anchor="end" font-family="{FONT}" font-size="12" fill="{c["muted"]}">'
+             f'updated {stamp} · built by GitHub Actions from public data</text>'
+             f'<rect x="30" y="54" width="{w - 60}" height="2" fill="url(#shine)" class="sweep"/>')
+
+    # tiles
+    projects = data["projects"]
+    green = sum(1 for p in projects if p["ci"] == "success")
+    if projects:
+        pipe = (f"{green}/{len(projects)}", "featured repos passing", c["ok"] if green == len(projects) else c["bad"], green / len(projects))
+    else:
+        pipe = ("—", "first project in build", c["none"], None)
+    contrib = data.get("contributions")
     dr = data.get("dr")
     if dr:
-        dr_value = dr["result"]
-        dr_color = c["ok"] if dr["result"] == "PASS" else c["bad"]
-        bits = [f"RTO {dr['rto_min']} min" if dr["rto_min"] is not None else "", f"on {dr['date']}"]
-        dr_note = " · ".join(b for b in bits if b)
+        dr_note = " · ".join(b for b in [f"RTO {dr['rto_min']} min" if dr["rto_min"] is not None else "", f"on {dr['date']}"] if b)
+        dr_t = (dr["result"], dr_note, c["ok"] if dr["result"] == "PASS" else c["bad"])
     else:
-        dr_value, dr_color, dr_note = "—", c["none"], "first drill pending"
-
-    live = [p for p in data["projects"] if p["exists"]]
-    green = sum(1 for p in live if p["ci"] == "success")
-    if live:
-        pipe_value = f"{green}/{len(live)}"
-        pipe_color = c["ok"] if green == len(live) else c["bad"]
-        pipe_note = "featured repos green"
-    else:
-        pipe_value, pipe_color, pipe_note = "—", c["none"], "first project in build"
+        dr_t = ("—", "first drill pending", c["none"])
     tiles = [
-        ("Pipelines", pipe_value, pipe_note, pipe_color),
-        ("Commits", str(sum(data["weekly_commits"])), f"last {WEEKS} weeks", None),
-        ("PRs merged", str(data["prs_merged_90d"]), "last 90 days", None),
-        ("Last DR drill", dr_value, dr_note, dr_color),
+        ("pipeline", "Pipelines", pipe[0], pipe[1], pipe[2], pipe[3]),
+        ("calendar", "Contributions", "—" if contrib is None else str(contrib), "last 12 months", None, None),
+        ("flame", "Current streak", f'{data.get("streak", 0)} d', f'longest {data.get("longest", 0)} days', c["warn"] if data.get("streak") else None, None),
+        ("merge", "PRs merged", str(data["prs_merged_90d"]), "last 90 days", None, None),
+        ("shield", "Last DR drill", dr_t[0], dr_t[1], dr_t[2], None),
     ]
-    tw, gap, x0, y0 = 276, 12, 30, 58
-    body = "".join(tile(x0 + i * (tw + gap), y0, tw, *t[:3], c, t[3]) for i, t in enumerate(tiles))
+    gap, x0, y0 = 15, 30, 72
+    tw = (w - 2 * x0 - gap * 4) / 5
+    for i, (ic, label, value, note, color, ring) in enumerate(tiles):
+        body += tile(i, x0 + i * (tw + gap), y0, tw, ic, label, value, note, c, color, ring)
 
-    # Project status table
-    y = 186
-    body += f'<text x="30" y="{y}" font-family="{FONT}" font-size="13" font-weight="700" fill="{c["muted"]}" letter-spacing="0.6">FEATURED PROJECTS</text>'
-    if not data["projects"]:
-        body += (f'<rect x="30" y="{y + 14}" width="700" height="36" rx="10" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
-                 f'<text x="46" y="{y + 37}" font-family="{FONT}" font-size="13" fill="{c["muted"]}">'
-                 f'Projects appear here once their pipelines pass.</text>')
-    for i, p in enumerate(data["projects"]):
+    # projects
+    y = 222
+    body += f'<text x="30" y="{y}" font-family="{FONT}" font-size="12.5" font-weight="700" fill="{c["muted"]}" letter-spacing="0.8">FEATURED PROJECTS</text>'
+    if not projects:
+        body += (f'<g class="tile" style="animation-delay:.8s"><rect x="30" y="{y + 14}" width="640" height="56" rx="12" fill="{c["card"]}" stroke="{c["stroke"]}" stroke-dasharray="5 5"/>'
+                 + icon("rocket", 48, y + 30, 22, c["accent2"])
+                 + f'<text x="82" y="{y + 39}" font-family="{FONT}" font-size="13.5" font-weight="600" fill="{c["text"]}">Projects appear here once their pipelines pass.</text>'
+                 f'<text x="82" y="{y + 57}" font-family="{FONT}" font-size="12" fill="{c["muted"]}">Each one is checked daily: CI status, last commit and latest release.</text></g>')
+    for i, p in enumerate(projects):
         ry = y + 14 + i * 44
-        body += f'<rect x="30" y="{ry}" width="700" height="36" rx="10" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
-        body += f'<text x="46" y="{ry + 23}" font-family="{FONT}" font-size="14" font-weight="600" fill="{c["text"]}">{escape(p["name"])}</text>'
-        if not p["exists"]:
-            body += f'<text x="714" y="{ry + 23}" text-anchor="end" font-family="{FONT}" font-size="12" fill="{c["muted"]}">coming soon</text>'
-            continue
         label, color = ci_pill(p["ci"], c)
-        body += (f'<rect x="388" y="{ry + 8}" width="92" height="20" rx="10" fill="{color}"/>'
-                 f'<text x="434" y="{ry + 22}" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="700" fill="#FFFFFF">CI {escape(label)}</text>')
-        body += f'<text x="496" y="{ry + 23}" font-family="{FONT}" font-size="12" fill="{c["muted"]}">{escape(ago(p["last_commit"], now))}</text>'
-        body += f'<text x="714" y="{ry + 23}" text-anchor="end" font-family="{FONT}" font-size="12" font-weight="600" fill="{c["accent"]}">{escape(p["release"] or "no release yet")}</text>'
+        body += (f'<g class="tile" style="animation-delay:{0.8 + i * 0.08:.2f}s">'
+                 f'<rect x="30" y="{ry}" width="640" height="36" rx="10" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
+                 f'<circle cx="48" cy="{ry + 18}" r="4.5" fill="{color}"/>'
+                 f'<text x="62" y="{ry + 23}" font-family="{FONT}" font-size="14" font-weight="600" fill="{c["text"]}">{escape(p["name"])}</text>'
+                 f'<rect x="366" y="{ry + 8}" width="92" height="20" rx="10" fill="{color}"/>'
+                 f'<text x="412" y="{ry + 22}" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="700" fill="{c["bg1"]}">CI {escape(label)}</text>'
+                 f'<text x="474" y="{ry + 23}" font-family="{FONT}" font-size="12" fill="{c["muted"]}">{escape(ago(p["last_commit"], now))}</text>'
+                 f'<text x="654" y="{ry + 23}" text-anchor="end" font-family="{FONT}" font-size="12" font-weight="600" fill="{c["accent"]}">{escape(p["release"] or "no release yet")}</text></g>')
 
-    # Weekly activity bars
-    bx, by, bw, bh = 760, 200, 410, 96
-    peak = max(data["weekly_commits"]) or 1
-    body += f'<text x="{bx}" y="186" font-family="{FONT}" font-size="13" font-weight="700" fill="{c["muted"]}" letter-spacing="0.6">COMMITS PER WEEK · LAST {WEEKS} WEEKS</text>'
-    slot = bw / WEEKS
-    for i, n in enumerate(data["weekly_commits"]):
-        hgt = max(3, n / peak * bh)
-        x = bx + i * slot + 4
-        body += (f'<rect x="{x:.1f}" y="{by + bh - hgt:.1f}" width="{slot - 8:.1f}" height="{hgt:.1f}" rx="4" fill="{c["accent2"]}">'
-                 f'<title>{n} commits</title></rect>')
-    rows = max(len(data["projects"]), 1)
-    h = max(y + 14 + rows * 44 + 34, by + bh + 46)
-    stamp = now.strftime("%d %b %Y, %H:%M UTC")
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Live engineering dashboard, updated {stamp}">
-<title>Live engineering dashboard – updated {stamp}</title>
-<style>
+    # contribution heatmap, last HEAT_WEEKS weeks
+    hx, hy, cell, cg = 700, y + 14, 18, 4
+    body += f'<text x="{hx}" y="{y}" font-family="{FONT}" font-size="12.5" font-weight="700" fill="{c["muted"]}" letter-spacing="0.8">CONTRIBUTIONS · LAST {HEAT_WEEKS} WEEKS</text>'
+    days = data.get("days") or []
+    counts = dict(days)
+    end = now.date()
+    start = heat_start(end)
+    peak = max([n for _, n in days] or [1])
+    for wk in range(HEAT_WEEKS):
+        for dow in range(7):
+            day = start + timedelta(days=wk * 7 + dow)
+            if day > end:
+                continue
+            lvl = heat_level(counts.get(day.isoformat(), 0), peak)
+            body += (f'<rect x="{hx + wk * (cell + cg)}" y="{hy + dow * (cell + cg)}" width="{cell}" height="{cell}" rx="4" '
+                     f'fill="{c[f"heat{lvl}"]}" class="cell" style="animation-delay:{0.9 + wk * 0.04 + dow * 0.01:.2f}s">'
+                     f'<title>{day.isoformat()}: {counts.get(day.isoformat(), 0)}</title></rect>')
+    ly = hy + 7 * (cell + cg) + 14
+    body += f'<text x="{hx}" y="{ly}" font-family="{FONT}" font-size="11" fill="{c["muted"]}">less</text>'
+    for lvl in range(5):
+        body += f'<rect x="{hx + 32 + lvl * 16}" y="{ly - 10}" width="12" height="12" rx="3" fill="{c[f"heat{lvl}"]}"/>'
+    body += f'<text x="{hx + 116}" y="{ly}" font-family="{FONT}" font-size="11" fill="{c["muted"]}">more</text>'
+
+    rows = max(len(projects), 2)
+    h = max(y + 14 + rows * 44 + 30, ly + 24)
+    style = f"""
   .live {{ animation: blink 1.6s ease-in-out infinite; }}
-  @keyframes blink {{ 50% {{ opacity:.25; }} }}
-  @media (prefers-reduced-motion: reduce) {{ .live {{ animation:none; }} }}
-</style>
-<rect width="{w}" height="{h}" rx="18" fill="{c['bg']}"/>
-<circle cx="40" cy="32" r="6" fill="{c['ok']}" class="live"/>
-<text x="54" y="37" font-family="{FONT}" font-size="15" font-weight="700" fill="{c['text']}">LIVE ENGINEERING DASHBOARD</text>
-<text x="{w - 30}" y="37" text-anchor="end" font-family="{FONT}" font-size="12" fill="{c['muted']}">updated {stamp} by GitHub Actions · public GitHub data only</text>
+  .halo {{ animation: halo 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }}
+  @keyframes blink {{ 50% {{ opacity:.35; }} }}
+  @keyframes halo {{ 0% {{ opacity:.8; transform: scale(1); }} 100% {{ opacity:0; transform: scale(2.6); }} }}
+  .tile {{ animation: up .7s ease-out both; }}
+  @keyframes up {{ from {{ opacity:.2; transform: translateY(12px); }} to {{ opacity:1; transform: translateY(0); }} }}
+  .ring {{ stroke-dashoffset: 0; animation: draw 1.6s ease-out .6s both; }}
+  @keyframes draw {{ from {{ stroke-dashoffset: var(--len); }} to {{ stroke-dashoffset: 0; }} }}
+  .cell {{ animation: pop .5s ease-out both; transform-box: fill-box; transform-origin: center; }}
+  @keyframes pop {{ 0% {{ opacity:.2; transform: scale(.3); }} 70% {{ opacity:1; transform: scale(1.12); }} 100% {{ transform: scale(1); }} }}
+  .sweep {{ animation: sweep 4s ease-in-out infinite; }}
+  @keyframes sweep {{ 0%,100% {{ opacity:.35; }} 50% {{ opacity:1; }} }}
+  @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}"""
+    label = (f"Live engineering dashboard, updated {stamp}: pipelines {pipe[0]}, contributions {tiles[1][2]}, "
+             f"current streak {tiles[2][2]}, PRs merged {tiles[3][2]}, last DR drill {dr_t[0]}")
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label, {chr(34): "&quot;"})}">
+<title>{escape(label)}</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c['bg1']}"/><stop offset="1" stop-color="{c['bg2']}"/></linearGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c['accent']}"/><stop offset="0.5" stop-color="{c['accent2']}"/><stop offset="1" stop-color="{c['accent3']}"/></linearGradient></defs>
+<style>{style}</style>
+<rect width="{w}" height="{h}" rx="18" fill="url(#bg)"/>
+<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="18" fill="none" stroke="{c['stroke']}" opacity="0.7"/>
 {body}
 </svg>
 """
 
 
-SAMPLE = {
-    "weekly_commits": [0, 2, 5, 3, 8, 6, 4, 9, 7, 5, 11, 6],
-    "prs_merged_90d": 14,
-    "dr": {"date": "2026-11-30", "result": "PASS", "rto_min": 38, "rpo_min": 412},
-}
+def sample_data(cfg: dict, now: datetime) -> dict:
+    import random
+    rnd = random.Random(7)
+    days = [((now.date() - timedelta(days=i)).isoformat(), rnd.choice([0, 0, 1, 2, 3, 5, 8])) for i in range(365)]
+    cur, longest = streaks(days, now.date())
+    return {"generated": now, "contributions": sum(n for _, n in days), "days": days, "streak": cur, "longest": longest,
+            "prs_merged_90d": 14, "dr": {"date": "2026-11-30", "result": "PASS", "rto_min": 38, "rpo_min": 412},
+            "projects": [{"name": p["repo"], "ci": "success", "last_commit": now - timedelta(days=2 + i), "release": "v1.0.0"}
+                         for i, p in enumerate(q for q in cfg["projects"] if q.get("featured"))]}
 
 
 def main() -> None:
@@ -263,23 +346,18 @@ def main() -> None:
     args = parser.parse_args()
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     cfg = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
-
     if args.sample:
-        data = dict(SAMPLE, generated=now, projects=[
-            {"name": p["repo"], "exists": True, "ci": "success",
-             "last_commit": now - timedelta(days=2 + i), "release": "v1.0.0"}
-            for i, p in enumerate(q for q in cfg["projects"] if q.get("featured"))
-        ])
+        data = sample_data(cfg, now)
     else:
         gh = GitHub(os.environ.get("GITHUB_TOKEN"))
         data = collect(gh, cfg, now)
         print(f"GitHub API calls: {gh.calls}")
-
+    theme = cfg.get("theme", "auto")
     out = ROOT / "assets"
     out.mkdir(exist_ok=True)
-    for theme in THEMES:
-        (out / f"dashboard-{theme}.svg").write_text(render(data, theme), encoding="utf-8")
-    print("Dashboard written:", json.dumps({k: v for k, v in data.items() if k not in ("generated", "projects")}, default=str))
+    for mode, palette in variants(theme).items():
+        (out / f"dashboard-{mode}.svg").write_text(render(data, palette, theme), encoding="utf-8")
+    print("Dashboard written:", json.dumps({k: v for k, v in data.items() if k not in ("generated", "projects", "days")}, default=str))
 
 
 if __name__ == "__main__":
