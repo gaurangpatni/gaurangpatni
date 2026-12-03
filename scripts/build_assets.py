@@ -94,6 +94,18 @@ def heading(c: dict, text: str, sub: str = "", y: int = 34) -> str:
     return out
 
 
+def orbit(x: float, y: float, w: float, h: float, rx: float, offset: float = 0, seconds: float = 6.4) -> str:
+    """A short bright segment that travels round a card's border.
+
+    SMIL, not CSS: CSS can't animate stroke-dashoffset by a computed length inside an <img> SVG.
+    Hidden for visitors who ask for reduced motion.
+    """
+    perim = 2 * (w + h) - (8 - 2 * 3.1416) * rx
+    return (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="none" stroke="url(#shine)" stroke-width="2" '
+            f'stroke-linecap="round" stroke-dasharray="90 {perim - 90:.0f}" class="rm-hide">'
+            f'<animate attributeName="stroke-dashoffset" from="0" to="{-perim:.0f}" dur="{seconds}s" begin="{-offset:.1f}s" repeatCount="indefinite"/></rect>')
+
+
 # ---------------------------------------------------------------- banner
 PORTRAIT = Path(__file__).with_name("portrait.txt")              # light characters, for dark themes
 PORTRAIT_LIGHT = Path(__file__).with_name("portrait-light.txt")  # dark characters, for light themes
@@ -220,7 +232,8 @@ def value_flow(cfg: dict, c: dict) -> str:
     # business value panel
     px, py, pw, ph = 830, 62, 340, 310
     body += (f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{c["card"]}" stroke="url(#shine)" stroke-width="2"/>'
-             f'<text x="{px + 22}" y="{py + 32}" font-family="{FONT}" font-size="13" font-weight="700" fill="{c["accent2"]}" letter-spacing="1.2">WHAT THE BUSINESS GETS</text>')
+             + orbit(px, py, pw, ph, 16, seconds=5)
+             + f'<text x="{px + 22}" y="{py + 32}" font-family="{FONT}" font-size="13" font-weight="700" fill="{c["accent2"]}" letter-spacing="1.2">WHAT THE BUSINESS GETS</text>')
     for j, (ic, name, sub) in enumerate(VALUE_OUTCOMES):
         ry = py + 56 + j * 62
         delay = (dur - gap) / len(VALUE_OUTCOMES) * j
@@ -348,13 +361,10 @@ def impact(cfg: dict, c: dict) -> str:
     for i, it in enumerate(items):
         x = x0 + i * (cw + gap)
         d = 0.15 + i * 0.18
-        perim = 2 * (cw + ch)
         body += (f'<g class="card" style="animation-delay:{d:.2f}s">'
                  f'<rect x="{x:.1f}" y="{y0}" width="{cw:.1f}" height="{ch}" rx="14" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
-                 # a short bright segment travels round the card border
-                 f'<rect x="{x:.1f}" y="{y0}" width="{cw:.1f}" height="{ch}" rx="14" fill="none" stroke="url(#shine)" stroke-width="2" '
-                 f'stroke-linecap="round" stroke-dasharray="90 {perim - 90:.0f}" class="orbit rm-hide" style="animation-delay:{-i * 1.6:.1f}s;--p:{perim:.0f}"/>'
-                 f'<circle cx="{x + 34:.1f}" cy="{y0 + 34}" r="20" fill="{c["bg1"]}" stroke="{c["accent"]}" stroke-width="1.5"/>'
+                 + orbit(x, y0, cw, ch, 14, offset=i * 1.6)
+                 + f'<circle cx="{x + 34:.1f}" cy="{y0 + 34}" r="20" fill="{c["bg1"]}" stroke="{c["accent"]}" stroke-width="1.5"/>'
                  f'<circle cx="{x + 34:.1f}" cy="{y0 + 34}" r="20" fill="none" stroke="{c["accent2"]}" stroke-width="2" class="ping rm-hide" style="animation-delay:{d + 1.6:.2f}s"/>'
                  + icon(it["icon"], x + 22, y0 + 22, 24, c["accent2"])
                  + f'<text x="{x + 64:.1f}" y="{y0 + 39}" font-family="{FONT}" font-size="15" font-weight="700" fill="{c["text"]}">{escape(it["title"])}</text>')
@@ -392,9 +402,13 @@ def impact(cfg: dict, c: dict) -> str:
                         f"{sx + seg * .55:.1f},{mid + 12}", f"{sx + seg * .65:.1f},{mid}"]
             pts.append(f"{bx + bw:.1f},{mid}")
             path = "M" + " L".join(pts)
+            xy = [tuple(map(float, q.split(","))) for q in pts]
+            length = sum(((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5 for (x1, y1), (x2, y2) in zip(xy, xy[1:]))
+            pulse = 70  # length of the bright pulse that runs along the line
             body += (f'<path d="{path}" fill="none" stroke="{c["grid"]}" stroke-width="2" stroke-linejoin="round"/>'
-                     f'<path d="{path}" fill="none" stroke="{c["ok"]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" '
-                     f'stroke-dasharray="60 {bw * 2:.0f}" class="beat rm-hide" style="--len:{bw * 2 + 60:.0f}"/>'
+                     f'<path d="{path}" fill="none" stroke="{c["ok"]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" '
+                     f'stroke-dasharray="{pulse} {length:.0f}" class="rm-hide">'
+                     f'<animate attributeName="stroke-dashoffset" from="{pulse}" to="{-length:.0f}" dur="2.4s" repeatCount="indefinite"/></path>'
                      f'<rect x="{bx:.1f}" y="{y0 + 168}" width="{bw:.1f}" height="5" rx="2.5" fill="{c["grid"]}"/>'
                      f'<rect x="{bx:.1f}" y="{y0 + 168}" width="{bw * v / 100:.1f}" height="5" rx="2.5" fill="url(#shine)" class="grow" style="animation-delay:{d + 0.3:.2f}s"/>')
         body += (f'<text x="{x + 20:.1f}" y="{y0 + 198}" font-family="{FONT}" font-size="12" font-weight="600" fill="{c["accent2"]}">{escape(it["where"])}</text>'
@@ -411,14 +425,11 @@ def impact(cfg: dict, c: dict) -> str:
   @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .pop { animation: pop .5s ease-out both; transform-box: fill-box; transform-origin: center; }
   @keyframes pop { from { opacity: .2; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
-  .orbit { opacity: .9; animation: orbit 6.4s linear infinite; }
-  @keyframes orbit { to { stroke-dashoffset: calc(-1 * var(--p)); } }
   .ping { opacity: 0; animation: ping 3.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes ping { 0% { opacity: .8; transform: scale(1); } 40% { opacity: 0; transform: scale(1.45); } 100% { opacity: 0; } }
   .gloss { animation: gloss 3s ease-in-out infinite; }
   @keyframes gloss { 0% { transform: translateX(-30px); } 60%,100% { transform: translateX(var(--w)); } }
-  .beat { animation: beat 2.4s linear infinite; }
-  @keyframes beat { from { stroke-dashoffset: 60; } to { stroke-dashoffset: calc(-1 * var(--len)); } }""" + count_keyframes()
+""" + count_keyframes()
     alt = "Measured results: " + "; ".join(
         f'{i["title"]} {i.get("label") or (str(i["before"]) + " to " + str(i["after"]) + " " + i["unit"]) if i["kind"] == "reduce" else str(i["value"]) + i["unit"]} ({i["where"]})'
         for i in items)
@@ -443,7 +454,8 @@ def stack(cfg: dict, c: dict) -> str:
         d = 0.1 + gi * 0.12
         body += (f'<g class="card" style="animation-delay:{d:.2f}s">'
                  f'<rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="{ch}" rx="14" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
-                 f'<rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="4" rx="2" fill="url(#shine)"/>'
+                 + orbit(x, y, cw, ch, 14, offset=gi * 1.3, seconds=7.8)
+                 + f'<rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="4" rx="2" fill="url(#shine)"/>'
                  f'<text x="{x + 20:.1f}" y="{y + 34}" font-family="{FONT}" font-size="15" font-weight="700" fill="{c["text"]}">{escape(g["group"])}</text>')
         for ii, (ic, label) in enumerate(g["items"]):
             iy = y + 50 + ii * 34
@@ -529,7 +541,8 @@ def education(cfg: dict, c: dict) -> str:
         x = x0 + i * (cw + gap)
         body += (f'<g class="card" style="animation-delay:{0.1 + i * 0.15:.2f}s">'
                  f'<rect x="{x:.1f}" y="{y0}" width="{cw:.1f}" height="{ch}" rx="14" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
-                 f'<circle cx="{x + 46:.1f}" cy="{y0 + ch / 2}" r="26" fill="{c["bg1"]}" stroke="url(#shine)" stroke-width="2"/>'
+                 + orbit(x, y0, cw, ch, 14, offset=i * 3, seconds=7)
+                 + f'<circle cx="{x + 46:.1f}" cy="{y0 + ch / 2}" r="26" fill="{c["bg1"]}" stroke="url(#shine)" stroke-width="2"/>'
                  + icon("grad", x + 32, y0 + ch / 2 - 14, 28, c["accent2"])
                  + f'<text x="{x + 90:.1f}" y="{y0 + 36}" font-family="{FONT}" font-size="20" font-weight="800" fill="{c["text"]}">{escape(e["degree"])}</text>'
                  f'<text x="{x + 90:.1f}" y="{y0 + 58}" font-family="{FONT}" font-size="14.5" font-weight="600" fill="{c["text"]}">{escape(e["school"])}</text>'
