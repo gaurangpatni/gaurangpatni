@@ -3,6 +3,7 @@ name: profile
 on:
   schedule:
     - cron: "17 1 * * *"      # daily, 06:47 IST
+    - cron: "43 13 * * *"     # 19:13 IST, a backup: GitHub may delay or drop scheduled runs at busy times
   workflow_dispatch:          # Actions tab -> Run workflow
   push:
     branches: [main]
