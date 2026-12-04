@@ -11,19 +11,13 @@
 </div>
 
 <!-- themes:start -->
+<p align="center"><b>Theme gallery</b> – you are viewing the Tokyo Night theme; GitHub Dark returns to the profile</p>
 <p align="center">
-<a href="https://github.com/gaurangpatni"><img src="../assets/themes/chips/auto.svg" alt="Auto (follows your light or dark setting)" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/dark.md"><img src="../assets/themes/chips/dark.svg" alt="Dark theme" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/light.md"><img src="../assets/themes/chips/light.svg" alt="Light theme" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/github.md"><img src="../assets/themes/chips/github.svg" alt="GitHub Dark theme" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/tokyonight.md"><img src="../assets/themes/chips/tokyonight-active.svg" alt="Tokyo Night theme" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/dracula.md"><img src="../assets/themes/chips/dracula.svg" alt="Dracula theme" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/nord.md"><img src="../assets/themes/chips/nord.svg" alt="Nord theme" height="28"></a>
+<a href="https://github.com/gaurangpatni"><img src="../assets/themes/chips/github.svg" alt="GitHub Dark theme" height="28"></a>
+<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/githublight.md"><img src="../assets/themes/chips/githublight.svg" alt="GitHub Light theme" height="28"></a>
+<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/tokyonight.md"><img src="../assets/themes/chips/tokyonight-active.svg" alt="Tokyo Night theme (current)" height="28"></a>
 <a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/catppuccin.md"><img src="../assets/themes/chips/catppuccin.svg" alt="Catppuccin theme" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/gruvbox.md"><img src="../assets/themes/chips/gruvbox.svg" alt="Gruvbox theme" height="28"></a>
 <a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/rosepine.md"><img src="../assets/themes/chips/rosepine.svg" alt="Rosé Pine theme" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/synthwave.md"><img src="../assets/themes/chips/synthwave.svg" alt="Synthwave theme" height="28"></a>
-<a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/radical.md"><img src="../assets/themes/chips/radical.svg" alt="Radical theme" height="28"></a>
 </p>
 <!-- themes:end -->
 
