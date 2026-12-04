@@ -56,7 +56,6 @@ Each project starts from a business problem. Every repository has the code, the 
 </tr>
 </table>
 
-*Building in public: 1 of 11 projects published. Next: **DevSecOps Secure Pipeline** (Security). Each one appears here automatically when its pipeline passes.*
 <!-- projects:end -->
 
 <img alt="Technology stack: Microsoft Azure, Terraform, Azure DevOps, GitHub Actions, Git, Checkov, OIDC, Dependabot, secret scanning, Azure Monitor, Log Analytics, Azure Backup, Site Recovery, Python, Bash, Linux, SQL, Jira" src="../assets/themes/catppuccin/stack.svg" width="100%">
@@ -64,6 +63,8 @@ Each project starts from a business problem. Every repository has the code, the 
 **Skills:** Azure · Terraform · Azure DevOps · GitHub Actions · CI/CD · YAML · Git · DevSecOps · Checkov · OIDC · Key Vault · Entra ID · Azure Monitor · Application Insights · Log Analytics · Azure Backup · Azure Site Recovery · Python · Bash · Linux · SQL · Jira
 
 <img alt="How I ship infrastructure: commit, PR checks (fmt, validate, Checkov, tests), Terraform plan, approval gate, apply with OIDC, monitor, recover with backup and DR drills, then feedback to the next change" src="../assets/themes/catppuccin/pipeline.svg" width="100%">
+
+## Live engineering dashboard
 
 *The live engineering dashboard is on the [main profile](https://github.com/gaurangpatni).*
 

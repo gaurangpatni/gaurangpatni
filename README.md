@@ -71,7 +71,6 @@ Each project starts from a business problem. Every repository has the code, the 
 </tr>
 </table>
 
-*Building in public: 1 of 11 projects published. Next: **DevSecOps Secure Pipeline** (Security). Each one appears here automatically when its pipeline passes.*
 <!-- projects:end -->
 
 <picture>
@@ -89,13 +88,15 @@ Each project starts from a business problem. Every repository has the code, the 
 </picture>
 
 <!-- dashboard:start -->
+## Live engineering dashboard
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/dashboard-light.svg">
   <img alt="Live engineering dashboard: featured pipelines passing, contributions, current streak, merged pull requests, last disaster-recovery drill and a contribution heatmap" src="assets/dashboard-dark.svg" width="100%">
 </picture>
 
-*Rebuilt every morning by a [GitHub Actions workflow](https://github.com/gaurangpatni/gaurangpatni/actions/workflows/dashboard.yml) from public GitHub data. No number is typed by hand.*
+*Rebuilt twice a day and after every profile change by a [GitHub Actions workflow](https://github.com/gaurangpatni/gaurangpatni/actions/workflows/dashboard.yml) from public GitHub data. No number is typed by hand.*
 <!-- dashboard:end -->
 
 <picture>
