@@ -1,7 +1,7 @@
 {
   "username": "gaurangpatni",
-  "theme": "auto",
-  "_theme_note": "auto = dark/light follows the viewer. Or one look for everyone: github, tokyonight, synthwave, radical, dracula, nord.",
+  "theme": "github",
+  "_theme_note": "github = GitHub Dark for every visitor. Others: auto (follows light/dark), tokyonight, catppuccin, dracula, rosepine, nord, gruvbox, synthwave, radical.",
   "dr_repo": "azure-backup-dr-automation",
   "identity": {
     "name": "Gaurang Patni",
