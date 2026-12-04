@@ -6,8 +6,8 @@ Choose one in profile.json -> "theme":
   "catppuccin", "gruvbox", "rosepine"
                 the same themed look for everyone
 
-Every palette also gets its own page in themes/ (built by build_theme_pages.py),
-so visitors can view the profile in any theme from the switcher in the README.
+The README's theme gallery previews the profile in the themes listed in LABELS;
+each one also gets a full page in themes/ (built by build_theme_pages.py).
 
 Each palette has the same keys, so any image works with any theme.
 """
@@ -74,6 +74,13 @@ PALETTES: dict[str, dict[str, str]] = {
         "ok": "#A3BE8C", "bad": "#BF616A", "warn": "#EBCB8B", "none": "#7B88A1",
         "heat0": "#3B4252", "heat1": "#3E5A6B", "heat2": "#4F7A8C", "heat3": "#6A9DAF", "heat4": "#88C0D0",
     },
+    "githublight": {
+        "scheme": "light",
+        "bg1": "#FFFFFF", "bg2": "#F6F8FA", "card": "#FFFFFF", "stroke": "#D1D9E0", "grid": "#E6EAEF",
+        "text": "#1F2328", "muted": "#59636E", "accent": "#0969DA", "accent2": "#1A7F37", "accent3": "#8250DF",
+        "ok": "#1A7F37", "bad": "#CF222E", "warn": "#9A6700", "none": "#818B98",
+        "heat0": "#EFF2F5", "heat1": "#ACEEBB", "heat2": "#4AC26B", "heat3": "#2DA44E", "heat4": "#116329",
+    },
     "catppuccin": {
         "scheme": "dark",
         "bg1": "#1E1E2E", "bg2": "#181825", "card": "#24273A", "stroke": "#45475A", "grid": "#313244",
@@ -99,12 +106,14 @@ PALETTES: dict[str, dict[str, str]] = {
 
 THEME_NAMES = [n for n in PALETTES if n not in ("dark", "light")]
 
-# Display names for the theme switcher, in the order the chips appear.
-LABELS = {
-    "dark": "Dark", "light": "Light", "github": "GitHub Dark", "tokyonight": "Tokyo Night",
-    "dracula": "Dracula", "nord": "Nord", "catppuccin": "Catppuccin", "gruvbox": "Gruvbox",
-    "rosepine": "Rosé Pine", "synthwave": "Synthwave", "radical": "Radical",
-}
+# Themes in the README's theme gallery (the row of chips), in display order. The theme
+# set in profile.json is the main look; every other one gets its own page in themes/.
+LABELS = {"github": "GitHub Dark", "githublight": "GitHub Light", "tokyonight": "Tokyo Night",
+          "catppuccin": "Catppuccin", "rosepine": "Rosé Pine"}
+
+
+def gallery_themes(cfg: dict) -> list[str]:
+    return [t for t in LABELS if t != cfg.get("theme", "auto")]
 
 
 def variants(theme: str) -> dict[str, dict[str, str]]:

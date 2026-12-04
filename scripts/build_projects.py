@@ -89,10 +89,10 @@ def render_section(user: str, projects: list[dict], live: set[str]) -> str:
         out += ["<table>"]
         for i in range(0, len(featured), 2):
             out.append("<tr>")
-            for p in featured[i:i + 2]:
-                out += ['<td width="50%" valign="top">', "", card(user, p), "</td>"]
-            if len(featured[i:i + 2]) == 1:
-                out += ['<td width="50%" valign="top"></td>']
+            row = featured[i:i + 2]
+            width = "50%" if len(row) == 2 else "100%"  # a lone card takes the full width, not half a row
+            for p in row:
+                out += [f'<td width="{width}" valign="top">', "", card(user, p), "</td>"]
             out.append("</tr>")
         out += ["</table>", ""]
     if others:

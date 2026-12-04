@@ -20,13 +20,14 @@ Images written to assets/:
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from themes import FONT, LABELS, MONO, PALETTES, variants  # noqa: E402
+from themes import FONT, LABELS, MONO, PALETTES, gallery_themes, variants  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 W = 1200
@@ -206,7 +207,7 @@ def value_flow(cfg: dict, c: dict) -> str:
     track_y, x_start, x_end = 200, 50, 790
     dur, packets = 6.0, 3
     gap = dur / packets
-    body = heading(c, "From commit to business value", "the delivery loop, in business terms")
+    body = heading(c, "From commit to business value")
     # track
     body += f'<path d="M{x_start},{track_y} H{x_end}" stroke="{c["grid"]}" stroke-width="4" fill="none" stroke-linecap="round"/>'
     body += f'<path d="M{x_start},{track_y} H{x_end}" class="flow" stroke="{c["accent2"]}" stroke-width="4" fill="none" stroke-linecap="round"/>'
@@ -355,7 +356,7 @@ def impact(cfg: dict, c: dict) -> str:
     cw = (W - 2 * x0 - gap * (n - 1)) / n
     ch = 236
     h = y0 + ch + 26
-    body = heading(c, "Measured results from real work", "before → after, from production and test data")
+    body = heading(c, "Measured results from real work")
     defs = ('<linearGradient id="gloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>'
             '<stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>')
     for i, it in enumerate(items):
@@ -446,7 +447,7 @@ def stack(cfg: dict, c: dict) -> str:
     ch = 58 + max(rows_per) * 34
     nrows = (len(groups) + cols - 1) // cols
     h = y0 + nrows * (ch + gap) + 10
-    body = heading(c, "Technology stack", "grouped by area")
+    body = heading(c, "Technology stack")
     for gi, g in enumerate(groups):
         r, col = divmod(gi, cols)
         x = x0 + col * (cw + gap)
@@ -510,7 +511,7 @@ def pipeline(cfg: dict, c: dict) -> str:
                   f'<line x1="{centre:.1f}" y1="{top + box_h}" x2="{centre:.1f}" y2="{y_fwd}" stroke="{c["grid"]}" stroke-width="2"/>')
     r = (y_back - y_fwd) / 2
     loop = f"M{x0},{y_fwd} H{x1} A{r},{r} 0 0 1 {x1},{y_back} H{x0} A{r},{r} 0 0 1 {x0},{y_fwd}"
-    body = (heading(c, "How I ship infrastructure  ·  one loop, every change", y=30) + boxes
+    body = (heading(c, "How I ship infrastructure", y=30) + boxes
             + f'<path d="M{x0},{y_fwd} H{x1}" stroke="{c["grid"]}" stroke-width="3" fill="none"/>'
             f'<path d="M{x0},{y_fwd} H{x1}" class="flow" stroke="{c["accent2"]}" stroke-width="3" fill="none"/>'
             f'<path d="M{x1},{y_fwd} A{r},{r} 0 0 1 {x1},{y_back}" stroke="{c["grid"]}" stroke-width="2" fill="none"/>'
@@ -578,8 +579,7 @@ def quote(cfg: dict, c: dict, today: date) -> str:
             + "".join(f'<text x="{W / 2}" y="{58 + i * 32}" text-anchor="middle" class="q" font-family="{FONT}" font-size="23" '
                       f'font-style="italic" fill="{c["text"]}">{escape(l)}</text>' for i, l in enumerate(lines))
             + f'<text x="{W / 2}" y="{58 + len(lines) * 32 + 8}" text-anchor="middle" class="a" font-family="{FONT}" font-size="14.5" '
-              f'fill="{c["accent2"]}">— {escape(q["author"])} · {escape(q["source"])}</text>'
-            + f'<text x="{W - 30}" y="{h - 14}" text-anchor="end" font-family="{FONT}" font-size="11" fill="{c["muted"]}">quote of the day · changes daily</text>')
+              f'fill="{c["accent2"]}">— {escape(q["author"])} · {escape(q["source"])}</text>')
     style = """
   .q { animation: fadein 1.2s ease-out both; }
   .a { animation: fadein 1.2s ease-out .8s both; }
@@ -587,21 +587,14 @@ def quote(cfg: dict, c: dict, today: date) -> str:
     return frame(W, h, c, f'"{q["text"]}" — {q["author"]}, {q["source"]}', body, style)
 
 
-# ---------------------------------------------------------------- theme switcher chips
+# ---------------------------------------------------------------- theme gallery chips
 def chip(name: str, active: bool = False) -> str:
-    """Small pill for the README theme switcher: three accent dots and the theme name."""
-    auto = name == "auto"
-    c = PALETTES["dark" if auto else name]
-    label = "Auto" if auto else LABELS[name]
+    """Small pill for the README theme gallery: three accent dots and the theme name."""
+    c = PALETTES[name]
+    label = LABELS[name]
     w, h = round(52 + 7.6 * len(label)), 28
-    dots = ""
-    if auto:  # half dark, half light: follows the viewer's setting
-        dots = (f'<circle cx="16" cy="14" r="6.5" fill="{PALETTES["light"]["bg1"]}" stroke="{c["muted"]}"/>'
-                f'<path d="M16,7.5 A6.5,6.5 0 0 1 16,20.5 z" fill="{c["grid"]}"/>'
-                f'<circle cx="30" cy="14" r="4" fill="{c["accent"]}"/>')
-    else:
-        dots = "".join(f'<circle cx="{12 + i * 9}" cy="14" r="4" fill="{c[k]}"/>' for i, k in enumerate(("accent", "accent2", "accent3")))
-    ring = c["accent2"] if active else c["stroke"]
+    dots = "".join(f'<circle cx="{12 + i * 9}" cy="14" r="4" fill="{c[k]}"/>' for i, k in enumerate(("accent", "accent2", "accent3")))
+    ring = c["accent"] if active else c["stroke"]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
             f'aria-label="{escape(label)} theme{" (current)" if active else ""}"><title>{escape(label)} theme</title>'
             f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="13" fill="{c["bg1"]}" stroke="{ring}" stroke-width="{2 if active else 1}"/>'
@@ -613,31 +606,44 @@ MAKERS = {"banner": banner, "value": value_flow, "whoami": whoami, "impact": imp
           "stack": stack, "pipeline": pipeline, "education": education}
 
 
+def all_makers() -> dict:
+    from build_diagrams import DIAGRAMS  # imported here: build_diagrams reuses this module's helpers
+    return {**MAKERS, **DIAGRAMS}
+
+
 def build(cfg: dict, out: Path, today: date | None = None, all_themes: bool = True) -> list[str]:
-    """Write the README images (-dark/-light) and, with all_themes, one full set per theme for the theme pages."""
+    """Write the README images (-dark/-light) and, with all_themes, one full set per gallery theme."""
     today = today or date.today()
     out.mkdir(exist_ok=True)
+    makers = all_makers()
     written = []
     for mode, palette in variants(cfg.get("theme", "auto")).items():
-        for name, fn in MAKERS.items():
+        for name, fn in makers.items():
             (out / f"{name}-{mode}.svg").write_text(fn(cfg, palette), encoding="utf-8")
             written.append(f"{name}-{mode}.svg")
         (out / f"quote-{mode}.svg").write_text(quote(cfg, palette, today), encoding="utf-8")
         written.append(f"quote-{mode}.svg")
     if not all_themes:
         return written
-    chips = out / "themes" / "chips"
-    chips.mkdir(parents=True, exist_ok=True)
-    for theme in ["auto", *LABELS]:
+    themes_dir = out / "themes"
+    if themes_dir.exists():  # drop folders of themes no longer in the gallery
+        for old in themes_dir.iterdir():
+            if old.is_dir() and old.name not in (*gallery_themes(cfg), "chips"):
+                shutil.rmtree(old)
+    chips = themes_dir / "chips"
+    if chips.exists():
+        shutil.rmtree(chips)
+    chips.mkdir(parents=True)
+    for theme in LABELS:
         for active in (False, True):
             rel = f"themes/chips/{theme}{'-active' if active else ''}.svg"
             (out / rel).write_text(chip(theme, active), encoding="utf-8")
             written.append(rel)
-    for theme in LABELS:
+    for theme in gallery_themes(cfg):
         folder = out / "themes" / theme
         folder.mkdir(parents=True, exist_ok=True)
         palette = PALETTES[theme]
-        for name, fn in MAKERS.items():
+        for name, fn in makers.items():
             (folder / f"{name}.svg").write_text(fn(cfg, palette), encoding="utf-8")
             written.append(f"themes/{theme}/{name}.svg")
         (folder / "quote.svg").write_text(quote(cfg, palette, today), encoding="utf-8")
