@@ -39,6 +39,7 @@ class ThemePageTests(unittest.TestCase):
         page = tp.theme_page(README, "u", "tokyonight", MAIN)
         self.assertIn("main profile](https://github.com/u)", page)
         self.assertNotIn("dashboard-dark.svg", page)
+        self.assertIn("## Live engineering dashboard", page)
 
     def test_theme_page_marks_its_theme_and_links_back(self):
         page = tp.theme_page(README, "u", "tokyonight", MAIN)

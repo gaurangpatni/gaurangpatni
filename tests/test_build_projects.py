@@ -60,7 +60,8 @@ class RenderTests(unittest.TestCase):
         out = bp.render_section("u", projects, {"a"})
         self.assertIn("github.com/u/a", out)
         self.assertNotIn("github.com/u/b", out)
-        self.assertIn("1 of 3 projects published", out)
+        self.assertNotIn("projects published", out)  # no progress counter or "next" teaser
+        self.assertNotIn("Next:", out)
 
     def test_odd_featured_count_is_filled_from_the_table(self):
         out = bp.render_section("u", [proj("a", featured=True), proj("b")], {"a", "b"})
@@ -92,6 +93,10 @@ class DashboardBlockTests(unittest.TestCase):
     def test_dashboard_hidden_until_a_project_is_live(self):
         self.assertNotIn("dashboard-dark.svg", bp.render_dashboard(set()))
         self.assertIn("dashboard-dark.svg", bp.render_dashboard({"a"}))
+        self.assertNotIn("## Live engineering dashboard", bp.render_dashboard(set()))
+
+    def test_dashboard_has_its_own_heading(self):
+        self.assertIn("## Live engineering dashboard", bp.render_dashboard({"a"}))
 
     def test_dashboard_markers_replaced(self):
         readme = f"x\n{bp.DASH_START}\nold\n{bp.DASH_END}\ny"
