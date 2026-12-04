@@ -27,13 +27,15 @@ from build_dashboard import GitHub  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 START, END = "<!-- projects:start -->", "<!-- projects:end -->"
 DASH_START, DASH_END = "<!-- dashboard:start -->", "<!-- dashboard:end -->"
-DASHBOARD = """<picture>
+DASHBOARD = """## Live engineering dashboard
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/dashboard-light.svg">
   <img alt="Live engineering dashboard: featured pipelines passing, contributions, current streak, merged pull requests, last disaster-recovery drill and a contribution heatmap" src="assets/dashboard-dark.svg" width="100%">
 </picture>
 
-*Rebuilt every morning by a [GitHub Actions workflow]({workflow_url}) from public GitHub data. No number is typed by hand.*"""
+*Rebuilt twice a day and after every profile change by a [GitHub Actions workflow]({workflow_url}) from public GitHub data. No number is typed by hand.*"""
 
 
 # ---------------------------------------------------------------- status
@@ -105,11 +107,6 @@ def render_section(user: str, projects: list[dict], live: set[str]) -> str:
         nxt = planned[0]
         out.append(f"*First project in progress: **{nxt['title']}** ({nxt['area']}). "
                    f"Projects appear here automatically when their pipelines pass.*")
-    elif planned:
-        nxt = planned[0]
-        out.append(f"*Building in public: {len(shown)} of {len(projects)} projects published. "
-                   f"Next: **{nxt['title']}** ({nxt['area']}). "
-                   f"Each one appears here automatically when its pipeline passes.*")
     out.append(END)
     return "\n".join(out)
 
