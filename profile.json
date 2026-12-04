@@ -326,7 +326,7 @@
       "workflow": "ci.yml",
       "problem": "Cloud cost is discovered after the bill arrives, and dev and test resources run all night and all weekend.",
       "build": "Cost estimate on every pull request, budgets and anomaly alerts, tag-based start/stop schedules, an orphaned-resource report, required cost tags, and log ingestion tuning.",
-      "shows": "cost caught before deployment and idle spend switched off automatically."
+      "shows": "cost estimated and checked against a budget on every pull request; start/stop, orphan report and tag rules tested in CI against sample data."
     },
     {
       "repo": "ai-terraform-plan-reviewer",
