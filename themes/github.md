@@ -8,6 +8,8 @@
 ![Location](https://img.shields.io/badge/Location-India-138808?style=for-the-badge&logo=googlemaps&logoColor=white)
 [![Open to roles](https://img.shields.io/badge/Open%20to-DevOps%20roles-2F9BFF?style=for-the-badge)](#contact)
 
+</div>
+
 <!-- themes:start -->
 <p align="center">
 <a href="https://github.com/gaurangpatni"><img src="../assets/themes/chips/auto.svg" alt="Auto (follows your light or dark setting)" height="28"></a>
@@ -24,8 +26,6 @@
 <a href="https://github.com/gaurangpatni/gaurangpatni/blob/main/themes/radical.md"><img src="../assets/themes/chips/radical.svg" alt="Radical theme" height="28"></a>
 </p>
 <!-- themes:end -->
-
-</div>
 
 <img alt="From commit to business value: plan and code, build and test, secure and approve, deploy and operate, leading to faster time to market, higher availability, controlled cloud cost, and security and compliance" src="../assets/themes/github/value.svg" width="100%">
 
@@ -57,8 +57,27 @@ Each project starts from a business problem. Every repository has the code, the 
 
 <img alt="Engineering quote of the day" src="../assets/themes/github/quote.svg" width="100%">
 
-<details>
+<details open>
+<summary><b>Capability map</b> – what I have delivered at work, by area</summary>
+<br>
+
+<img alt="Capability map: infrastructure design and build, cloud architecture and landing zones, DevSecOps and IaC pipelines, migration and modernisation, monitoring and reliability, each linked to the role where it was delivered" src="../assets/themes/github/capability.svg" width="100%">
+
+| Capability | Delivered at work |
+|---|---|
+| **Infrastructure design & implementation** | Dev · QA · Prod on Azure with Terraform for robotaxi software teams (Berlin) and a US legal-services platform |
+| **Cloud architecture & landing zones** | Shared Terraform foundation (VNets, subnets, NSGs, VMs); HLD/LLD written with senior engineers and architects |
+| **DevSecOps & Infrastructure as Code** | Pull-request-gated Terraform, approval gates, Jira-to-release traceability on a finance-critical platform |
+| **Cloud migration & modernisation** | Helped move plant telemetry from local control systems to a central Azure dashboard, with plant controllers kept off the internet |
+| **Governance, monitoring & reliability** | Release approvals with business sign-off; monitoring and alerts on critical integrations; 98.5% availability in a 200-hour test |
+
+</details>
+
+<details open>
 <summary><b>Engineering standards</b> – what every project repository enforces</summary>
+<br>
+
+<img alt="Engineering standards: every change passes branch rules, fmt and validate, Checkov and Trivy, a cost estimate, secret scanning and a human approval before it reaches main; a risky change is blocked at the security scan" src="../assets/themes/github/gates.svg" width="100%">
 
 | Standard | How it's enforced |
 |---|---|
@@ -74,65 +93,22 @@ Each project starts from a business problem. Every repository has the code, the 
 </details>
 
 <details>
-<summary><b>Capability map</b> – what I have delivered at work, by area</summary>
+<summary><b>Architecture notes</b> – how I design an enterprise cloud estate on Azure</summary>
+<br>
 
-| Capability | Delivered at work |
-|---|---|
-| **Infrastructure design & implementation** | Dev · QA · Prod on Azure with Terraform for robotaxi software teams (Berlin) and a US legal-services platform |
-| **Cloud architecture & landing zones** | Shared Terraform foundation (VNets, subnets, NSGs, VMs); HLD/LLD written with senior engineers and architects |
-| **DevSecOps & Infrastructure as Code** | Pull-request-gated Terraform, approval gates, Jira-to-release traceability on a finance-critical platform |
-| **Cloud migration & modernisation** | Helped move plant telemetry from local control systems to a central Azure dashboard, with plant controllers kept off the internet |
-| **Governance, monitoring & reliability** | Release approvals that keep business sign-off; monitoring and alerts on critical integrations; 98.5% availability in a 200-hour test |
+<img alt="Cloud Adoption Framework: Strategy, Plan, Ready and Adopt in sequence; Govern, Secure and Manage run continuously alongside them" src="../assets/themes/github/caf.svg" width="100%">
 
-</details>
+<img alt="Landing zone hierarchy: tenant root, organisation root, then Platform (identity, management, connectivity, security), Landing zones (corp, online, each app with dev, test and prod subscriptions), Sandbox and Retired; Azure Policy and RBAC assigned at the organisation root are inherited below" src="../assets/themes/github/landing.svg" width="100%">
 
-<details>
-<summary><b>Architecture notes</b> – how I design an enterprise cloud estate: Cloud Adoption Framework, landing zones, networking, Well-Architected</summary>
+Environments are subscriptions under Corp or Online, not separate management groups, so dev, test and prod get the same policies. Policy starts in audit mode and moves to deny once the estate is clean; every exception is written down with an expiry date.
 
-### Cloud Adoption Framework
+<img alt="Hub-and-spoke network: on-premises connects through the hub gateway; spokes for App A, App B and dev/test peer to the hub; all outbound traffic goes through Azure Firewall; Key Vault, SQL and Storage are reached only through private endpoints" src="../assets/themes/github/network.svg" width="100%">
 
-**Strategy → Plan → Ready → Adopt** run in order to build the foundation; **Govern, Secure and Manage** run continuously alongside them once workloads are live.
+Address ranges are planned against on-premises networks first so nothing overlaps. Route tables send internet-bound and spoke-to-spoke traffic through the firewall, and workloads have no public IPs.
 
-### Landing zone hierarchy
+<img alt="Well-Architected review: reliability, security, cost, operations and performance, with the checks for each" src="../assets/themes/github/waf.svg" width="100%">
 
-```mermaid
-flowchart TB
-    T["Tenant Root Group"] --> R["Organisation root"]
-    R --> P["Platform"]
-    R --> L["Landing Zones"]
-    R --> S["Sandbox"]
-    R --> X["Decommissioned"]
-    P --> P1["Identity"]
-    P --> P2["Management"]
-    P --> P3["Connectivity"]
-    P --> P4["Security"]
-    L --> L1["Corp"]
-    L --> L2["Online"]
-    L1 --> Sub1["App A – Dev / Test / Prod<br/>(one subscription each)"]
-    L2 --> Sub2["App B – Dev / Test / Prod<br/>(one subscription each)"]
-```
-
-- **Environments are subscriptions, not management groups.** Dev, test and prod share the same policies, so they sit as separate subscriptions under Corp or Online.
-- **Policy at the management group, exceptions documented and time-bound.** Built-in initiatives such as the Microsoft cloud security benchmark, audit first, deny once clean.
-- **Access through groups, not people.** Microsoft Entra ID groups for RBAC, Privileged Identity Management for just-in-time admin rights.
-
-### Networking
-
-Hub-and-spoke: the hub holds the firewall, VPN/ExpressRoute gateway and private DNS zones; spokes peer to the hub, and route tables send internet and spoke-to-spoke traffic through the firewall. PaaS services (Key Vault, Storage, SQL) are reached through private endpoints. Address ranges are planned against on-premises networks first so nothing overlaps.
-
-### Quality pillars → Azure Well-Architected Framework
-
-| Pillar | What I check |
-|---|---|
-| **Reliability** | Availability zones, backup, Site Recovery, tested restores with RPO/RTO targets |
-| **Security** | Defence in depth: identity, network, governance and compute controls; no secrets in pipelines |
-| **Cost optimization** | Budgets and alerts, rightsizing, reservations or savings plans for steady load, auto-shutdown of non-prod |
-| **Operational excellence** | Everything as code, reviewed plans, drift detection, runbooks |
-| **Performance efficiency** | Scale sets and autoscale, capacity matched to demand |
-
-### Pipeline guardrails
-
-`terraform fmt` and `validate` → static security scan (Checkov or Trivy) → plan as an artifact → human approval for production → apply with workload identity (OIDC) → scheduled drift check with `terraform plan -detailed-exitcode`. Rollback means reverting the commit and applying the previous known-good version.
+A scheduled `terraform plan -detailed-exitcode` catches drift between the code and the cloud. Rollback means reverting the commit and applying the last known-good version.
 
 </details>
 
@@ -141,6 +117,4 @@ Hub-and-spoke: the hub holds the firewall, VPN/ExpressRoute gateway and private 
 ## Contact
 
 Open to **DevOps / Cloud Engineer** roles in Bengaluru, Hyderabad, Gurugram, Noida or Pune, or remote.
-The fastest way to reach me is [LinkedIn](https://www.linkedin.com/in/gaurangpatni) or [email](mailto:gaurangp60@gmail.com).
-
-<p align="center"><img src="https://komarev.com/ghpvc/?username=gaurangpatni&label=Profile%20views&color=2F9BFF&style=flat-square" alt="Profile views"></p>
+The fastest way to reach me is [LinkedIn](https://www.linkedin.com/in/gaurangpatni) or [Email](mailto:gaurangp60@gmail.com).
