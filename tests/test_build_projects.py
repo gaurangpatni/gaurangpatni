@@ -67,6 +67,11 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(out.count('<td width="50%" valign="top">'), 2)
         self.assertNotIn("| Project |", out)
 
+    def test_a_single_card_takes_the_full_width(self):
+        out = bp.render_section("u", [proj("a", featured=True)], {"a"})
+        self.assertIn('<td width="100%" valign="top">', out)
+        self.assertNotIn('<td width="50%"', out)
+
     def test_nothing_live_shows_a_placeholder(self):
         out = bp.render_section("u", [proj("a")], set())
         self.assertIn("First project in progress", out)
