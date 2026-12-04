@@ -346,7 +346,7 @@
       "workflow": "terraform.yml",
       "problem": "Teams build Azure environments by hand and each one ends up different.",
       "build": "Hub-and-spoke network, Key Vault and Log Analytics as reusable Terraform modules, separate dev and prod, remote state in Azure Storage.",
-      "shows": "reusable modules, a Checkov scan and Terraform plan on every pull request, and passwordless Azure login (OIDC)."
+      "shows": "reusable modules with 45 unit tests and a Checkov scan on every pull request, plus a Terraform plan with passwordless Azure login (OIDC) once Azure is connected."
     },
     {
       "repo": "azure-backup-dr-automation",
