@@ -56,7 +56,7 @@ Each project starts from a business problem. Every repository has the code, the 
 </tr>
 </table>
 
-*Building in public: 1 of 11 projects published. Next: **SaaS Zero-Downtime Release** (Software product). Each one appears here automatically when its pipeline passes.*
+*Building in public: 1 of 11 projects published. Next: **DevSecOps Secure Pipeline** (Security). Each one appears here automatically when its pipeline passes.*
 <!-- projects:end -->
 
 <img alt="Technology stack: Microsoft Azure, Terraform, Azure DevOps, GitHub Actions, Git, Checkov, OIDC, Dependabot, secret scanning, Azure Monitor, Log Analytics, Azure Backup, Site Recovery, Python, Bash, Linux, SQL, Jira" src="../assets/themes/githublight/stack.svg" width="100%">

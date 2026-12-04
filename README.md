@@ -71,7 +71,7 @@ Each project starts from a business problem. Every repository has the code, the 
 </tr>
 </table>
 
-*Building in public: 1 of 11 projects published. Next: **SaaS Zero-Downtime Release** (Software product). Each one appears here automatically when its pipeline passes.*
+*Building in public: 1 of 11 projects published. Next: **DevSecOps Secure Pipeline** (Security). Each one appears here automatically when its pipeline passes.*
 <!-- projects:end -->
 
 <picture>
