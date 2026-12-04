@@ -289,24 +289,14 @@
   "_projects_note": "Display order. 'featured': true = card at the top (keep the same six as your pinned repos). 'workflow' = GitHub Actions file that must have passed once before the project is shown. 'workflow': null = design-only repo, shown once it has a README.",
   "projects": [
     {
-      "repo": "saas-zero-downtime-release",
-      "title": "SaaS Zero-Downtime Release",
-      "area": "Software product",
+      "repo": "azure-terraform-landing-zone",
+      "title": "Azure Terraform Landing Zone",
+      "area": "Foundation",
       "featured": true,
-      "workflow": "ci.yml",
-      "problem": "Every release of a subscription product takes the site down for paying customers, and rolling back is slow and risky.",
-      "build": "Terraform for App Service with staging and production slots, PostgreSQL, Key Vault and Application Insights, plus a multi-stage Azure Pipeline with approvals and a database migration step.",
-      "shows": "zero-downtime releases with swap with preview, environment approvals, and rollback by swapping back."
-    },
-    {
-      "repo": "ai-terraform-plan-reviewer",
-      "title": "AI Terraform Plan Reviewer",
-      "area": "AI for operations",
-      "featured": true,
-      "workflow": "ci.yml",
-      "problem": "Managers and architects approve Terraform plans they can't easily read.",
-      "build": "On every pull request, Python reads the Terraform plan and the cost estimate, and an LLM posts a plain-English risk summary: what gets deleted, what becomes public, and the cost change.",
-      "shows": "an LLM in CI with guardrails. It only comments; a person still approves."
+      "workflow": "terraform.yml",
+      "problem": "Teams build Azure environments by hand and each one ends up different.",
+      "build": "Hub-and-spoke network, Key Vault and Log Analytics as reusable Terraform modules, separate dev and prod, remote state in Azure Storage.",
+      "shows": "reusable modules with 45 unit tests and a Checkov scan on every pull request, plus a Terraform plan with passwordless Azure login (OIDC) once Azure is connected."
     },
     {
       "repo": "devsecops-secure-pipeline",
@@ -319,6 +309,16 @@
       "shows": "security checks as release gates, applied to a real pipeline."
     },
     {
+      "repo": "saas-zero-downtime-release",
+      "title": "SaaS Zero-Downtime Release",
+      "area": "Software product",
+      "featured": true,
+      "workflow": "ci.yml",
+      "problem": "Every release of a subscription product takes the site down for paying customers, and rolling back is slow and risky.",
+      "build": "Terraform for App Service with staging and production slots, PostgreSQL, Key Vault and Application Insights, plus a multi-stage Azure Pipeline with approvals and a database migration step.",
+      "shows": "zero-downtime releases with swap with preview, environment approvals, and rollback by swapping back."
+    },
+    {
       "repo": "azure-finops-guardrails",
       "title": "Azure FinOps Guardrails",
       "area": "Cost",
@@ -327,6 +327,16 @@
       "problem": "Cloud cost is discovered after the bill arrives, and dev and test resources run all night and all weekend.",
       "build": "Cost estimate on every pull request, budgets and anomaly alerts, tag-based start/stop schedules, an orphaned-resource report, required cost tags, and log ingestion tuning.",
       "shows": "cost caught before deployment and idle spend switched off automatically."
+    },
+    {
+      "repo": "ai-terraform-plan-reviewer",
+      "title": "AI Terraform Plan Reviewer",
+      "area": "AI for operations",
+      "featured": true,
+      "workflow": "ci.yml",
+      "problem": "Managers and architects approve Terraform plans they can't easily read.",
+      "build": "On every pull request, Python reads the Terraform plan and the cost estimate, and an LLM posts a plain-English risk summary: what gets deleted, what becomes public, and the cost change.",
+      "shows": "an LLM in CI with guardrails. It only comments; a person still approves."
     },
     {
       "repo": "booking-platform-peak-ready",
@@ -339,16 +349,6 @@
       "shows": "capacity proven by a load test instead of guessed, and scaling back down after the peak."
     },
     {
-      "repo": "azure-terraform-landing-zone",
-      "title": "Azure Terraform Landing Zone",
-      "area": "Foundation",
-      "featured": true,
-      "workflow": "terraform.yml",
-      "problem": "Teams build Azure environments by hand and each one ends up different.",
-      "build": "Hub-and-spoke network, Key Vault and Log Analytics as reusable Terraform modules, separate dev and prod, remote state in Azure Storage.",
-      "shows": "reusable modules with 45 unit tests and a Checkov scan on every pull request, plus a Terraform plan with passwordless Azure login (OIDC) once Azure is connected."
-    },
-    {
       "repo": "azure-backup-dr-automation",
       "title": "Azure Backup & DR Automation",
       "area": "Disaster recovery",
@@ -359,16 +359,6 @@
       "shows": "recovery time measured instead of assumed."
     },
     {
-      "repo": "plant-telemetry-platform",
-      "title": "Plant Telemetry Platform",
-      "area": "Manufacturing",
-      "featured": false,
-      "workflow": "ci.yml",
-      "problem": "Machine data stays on the shop floor, so downtime is noticed late.",
-      "build": "IoT Hub, Stream Analytics, Azure SQL and an App Service dashboard on private endpoints, with a Python device simulator.",
-      "shows": "plant data in the cloud while plant equipment stays off the internet."
-    },
-    {
       "repo": "azure-alerting-escalation",
       "title": "Alerting & Escalation as Code",
       "area": "Monitoring",
@@ -377,6 +367,16 @@
       "problem": "Noisy alerts get ignored until one of them is an outage.",
       "build": "Alerts, action groups and maintenance-window suppression in Terraform, Logic App escalation to Teams and then email/SMS, a runbook link in every alert, and a monthly alert-noise report.",
       "shows": "fewer alerts, each one actionable and owned."
+    },
+    {
+      "repo": "plant-telemetry-platform",
+      "title": "Plant Telemetry Platform",
+      "area": "Manufacturing",
+      "featured": false,
+      "workflow": "ci.yml",
+      "problem": "Machine data stays on the shop floor, so downtime is noticed late.",
+      "build": "IoT Hub, Stream Analytics, Azure SQL and an App Service dashboard on private endpoints, with a Python device simulator.",
+      "shows": "plant data in the cloud while plant equipment stays off the internet."
     },
     {
       "repo": "ai-incident-triage-agent",
