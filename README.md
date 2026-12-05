@@ -55,7 +55,7 @@ Each project starts from a business problem. Every repository has the code, the 
 
 <table>
 <tr>
-<td width="100%" valign="top">
+<td width="50%" valign="top">
 
 ### [Azure Terraform Landing Zone](https://github.com/gaurangpatni/azure-terraform-landing-zone)
 
@@ -66,6 +66,19 @@ Each project starts from a business problem. Every repository has the code, the 
 **What I built:** Hub-and-spoke network, Key Vault and Log Analytics as reusable Terraform modules, separate dev and prod, remote state in Azure Storage.
 
 **Shows:** reusable modules with 45 unit tests and a Checkov scan on every pull request, plus a Terraform plan with passwordless Azure login (OIDC) once Azure is connected.
+
+</td>
+<td width="50%" valign="top">
+
+### [DevSecOps Secure Pipeline](https://github.com/gaurangpatni/devsecops-secure-pipeline)
+
+[![CI](https://github.com/gaurangpatni/devsecops-secure-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/gaurangpatni/devsecops-secure-pipeline/actions) <sub>Security</sub>
+
+**Problem:** Leaked secrets, vulnerable libraries and misconfigured infrastructure reach production and are found in an audit, not in review.
+
+**What I built:** Reusable Azure Pipelines templates: secret scan, Checkov, Trivy, dependency check, OWASP ZAP baseline scan, SBOM, and a quality gate that blocks the release.
+
+**Shows:** security checks as release gates, applied to a real pipeline.
 
 </td>
 </tr>
