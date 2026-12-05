@@ -355,8 +355,8 @@
       "featured": false,
       "workflow": "terraform.yml",
       "problem": "Backups are taken every night but nobody has ever restored one.",
-      "build": "Daily VM backup, Site Recovery to a second region, failed-backup alerts, and a Python test that restores the backup and reports RPO and RTO.",
-      "shows": "recovery time measured instead of assumed."
+      "build": "Daily VM backup, Site Recovery to the paired region and failed-backup alerts in Terraform, plus a Python restore drill that destroys the primary, restores, verifies and reports RPO and RTO.",
+      "shows": "a restore drill run in CI on local stand-ins with RPO and RTO measured against targets; Azure Backup, Site Recovery and alerts in Terraform and the runbook."
     },
     {
       "repo": "azure-alerting-escalation",
