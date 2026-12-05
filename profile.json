@@ -335,8 +335,8 @@
       "featured": true,
       "workflow": "ci.yml",
       "problem": "Managers and architects approve Terraform plans they can't easily read.",
-      "build": "On every pull request, Python reads the Terraform plan and the cost estimate, and an LLM posts a plain-English risk summary: what gets deleted, what becomes public, and the cost change.",
-      "shows": "an LLM in CI with guardrails. It only comments; a person still approves."
+      "build": "On every pull request, Python turns a Terraform plan into checked facts and a cost estimate, and an LLM step writes a plain-English risk summary as a PR comment: what gets deleted, what becomes public, and the cost change.",
+      "shows": "an LLM step in CI with guardrails, run with a stand-in model and sample plans in this repo; it only comments, a person still approves."
     },
     {
       "repo": "booking-platform-peak-ready",
