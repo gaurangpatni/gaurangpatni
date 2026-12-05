@@ -345,8 +345,8 @@
       "featured": true,
       "workflow": "ci.yml",
       "problem": "Festive and wedding-season traffic spikes crash a hotel booking site, and every minute down is lost bookings.",
-      "build": "Front Door with WAF, zone-redundant App Service with autoscale and zone-redundant PostgreSQL in Terraform, plus a load test in the pipeline and a database failover drill.",
-      "shows": "capacity proven by a load test instead of guessed, and scaling back down after the peak."
+      "build": "Front Door with WAF, zone-redundant App Service with autoscale and zone-redundant PostgreSQL in Terraform, plus a peak load test and a database failover drill in the pipeline.",
+      "shows": "peak load test and database failover drill run in CI with gates; capacity measured instead of guessed; Azure autoscale out and back in, Front Door WAF and zone redundancy in Terraform and the runbook."
     },
     {
       "repo": "azure-backup-dr-automation",
