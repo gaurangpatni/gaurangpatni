@@ -375,8 +375,8 @@
       "featured": false,
       "workflow": "ci.yml",
       "problem": "Machine data stays on the shop floor, so downtime is noticed late.",
-      "build": "IoT Hub, Stream Analytics, Azure SQL and an App Service dashboard on private endpoints, with a Python device simulator.",
-      "shows": "plant data in the cloud while plant equipment stays off the internet."
+      "build": "IoT Hub, Stream Analytics, Azure SQL and an App Service dashboard on private endpoints in Terraform, with a Python device simulator; the data path runs in CI against local stand-ins.",
+      "shows": "the full data path from simulated machines to a downtime dashboard tested in CI, with the machines on a network that has no internet route; IoT Hub, Stream Analytics and private endpoints in Terraform, plus the runbook."
     },
     {
       "repo": "ai-incident-triage-agent",
