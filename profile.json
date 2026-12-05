@@ -395,7 +395,7 @@
       "featured": false,
       "workflow": null,
       "problem": "Moving 100+ applications without a plan creates outages and cost surprises.",
-      "build": "Migration waves, 6R decisions per application, architecture decision records and a Cloud Adoption Framework mapping.",
+      "build": "Migration waves, a rule-based migration strategy and reason for every application, architecture decision records and a Cloud Adoption Framework mapping.",
       "shows": "architecture planning, clearly labelled as a reference design."
     }
   ]
