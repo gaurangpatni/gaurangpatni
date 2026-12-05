@@ -385,8 +385,8 @@
       "featured": false,
       "workflow": "ci.yml",
       "problem": "The first 30 minutes of an incident go on collecting logs, metrics and recent changes.",
-      "build": "When an alert fires, a Python agent gathers context through the Azure MCP Server with read-only access and posts a likely cause and the matching runbook to Teams.",
-      "shows": "agentic AI with least privilege: it suggests, a person acts."
+      "build": "When an alert fires, a Python agent gathers context through read-only Azure MCP Server tools (a stand-in server with synthetic incidents in CI) and posts a likely cause, the evidence and the matching runbook to Teams.",
+      "shows": "an agent loop with read-only tools and guardrails, run in CI against a stand-in MCP server and model; it suggests, a person acts."
     },
     {
       "repo": "enterprise-migration-reference",
