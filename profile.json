@@ -366,7 +366,7 @@
       "workflow": "ci.yml",
       "problem": "Noisy alerts get ignored until one of them is an outage.",
       "build": "Alerts, action groups and maintenance-window suppression in Terraform, Logic App escalation to Teams and then email/SMS, a runbook link in every alert, and a monthly alert-noise report.",
-      "shows": "fewer alerts, each one actionable and owned."
+      "shows": "every alert owned, with a severity and runbook link, checked in CI; escalation and noise report tested against synthetic alert data."
     },
     {
       "repo": "plant-telemetry-platform",
