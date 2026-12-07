@@ -305,8 +305,8 @@
       "featured": true,
       "workflow": "ci.yml",
       "problem": "Leaked secrets, vulnerable libraries and misconfigured infrastructure reach production and are found in an audit, not in review.",
-      "build": "Reusable Azure Pipelines templates: secret scan, Checkov, Trivy, dependency check, OWASP ZAP baseline scan, SBOM, and a quality gate that blocks the release.",
-      "shows": "security checks as release gates, applied to a real pipeline."
+      "build": "Terraform deploys a small web app to Azure App Service through an Azure DevOps pipeline on a self-hosted agent, with six security gates (Gitleaks, Bandit, pip-audit, Trivy, Checkov, OWASP ZAP), an SBOM, and an approval before any change to Azure.",
+      "shows": "security checks as release gates in a working CI/CD pipeline, passwordless Azure sign-in (workload identity federation), and a runbook anyone can follow from zero."
     },
     {
       "repo": "saas-zero-downtime-release",
