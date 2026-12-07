@@ -65,6 +65,10 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(start.weekday(), 6)  # Sunday
             self.assertTrue(start + timedelta(days=7 * (bd.HEAT_WEEKS - 1)) <= end <= start + timedelta(days=7 * bd.HEAT_WEEKS - 1))
 
+    def test_status_comes_from_the_projects_own_workflow(self):
+        self.assertEqual(bd.runs_path("u", "r", "ci.yml"), "/repos/u/r/actions/workflows/ci.yml/runs")
+        self.assertEqual(bd.runs_path("u", "r", None), "/repos/u/r/actions/runs")
+
     def test_heat_levels(self):
         self.assertEqual(bd.heat_level(0, 10), 0)
         self.assertEqual(bd.heat_level(1, 10), 1)
