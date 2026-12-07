@@ -293,10 +293,10 @@
       "title": "Azure Terraform Landing Zone",
       "area": "Foundation",
       "featured": true,
-      "workflow": "terraform.yml",
-      "problem": "Teams build Azure environments by hand and each one ends up different.",
-      "build": "Hub-and-spoke network, Key Vault and Log Analytics as reusable Terraform modules, separate dev and prod, remote state in Azure Storage.",
-      "shows": "reusable modules with 45 unit tests and a Checkov scan on every pull request, plus a Terraform plan with passwordless Azure login (OIDC) once Azure is connected."
+      "workflow": "ci.yml",
+      "problem": "Every new application gets its Azure network, security and governance built by hand, so no two end up the same.",
+      "build": "One Excel workbook, checked by a Python converter, drives Terraform for a hub-and-spoke landing zone: a shared hub with Azure Policy, and a separate spoke, resource group and state for each three-tier app on VM scale sets, App Service or Functions.",
+      "shows": "platform engineering at scale: 120 apps from one workbook in the tests, Terraform tests with mock providers, TFLint and Checkov on every pull request, and an approval-gated deploy with passwordless Azure login (OIDC)."
     },
     {
       "repo": "devsecops-secure-pipeline",
