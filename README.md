@@ -59,13 +59,13 @@ Each project starts from a business problem. Every repository has the code, the 
 
 ### [Azure Terraform Landing Zone](https://github.com/gaurangpatni/azure-terraform-landing-zone)
 
-[![CI](https://github.com/gaurangpatni/azure-terraform-landing-zone/actions/workflows/terraform.yml/badge.svg)](https://github.com/gaurangpatni/azure-terraform-landing-zone/actions) <sub>Foundation</sub>
+[![CI](https://github.com/gaurangpatni/azure-terraform-landing-zone/actions/workflows/ci.yml/badge.svg)](https://github.com/gaurangpatni/azure-terraform-landing-zone/actions) <sub>Foundation</sub>
 
-**Problem:** Teams build Azure environments by hand and each one ends up different.
+**Problem:** Every new application gets its Azure network, security and governance built by hand, so no two end up the same.
 
-**What I built:** Hub-and-spoke network, Key Vault and Log Analytics as reusable Terraform modules, separate dev and prod, remote state in Azure Storage.
+**What I built:** One Excel workbook, checked by a Python converter, drives Terraform for a hub-and-spoke landing zone: a shared hub with Azure Policy, and a separate spoke, resource group and state for each three-tier app on VM scale sets, App Service or Functions.
 
-**Shows:** reusable modules with 45 unit tests and a Checkov scan on every pull request, plus a Terraform plan with passwordless Azure login (OIDC) once Azure is connected.
+**Shows:** platform engineering at scale: 120 apps from one workbook in the tests, Terraform tests with mock providers, TFLint and Checkov on every pull request, and an approval-gated deploy with passwordless Azure login (OIDC).
 
 </td>
 <td width="50%" valign="top">
