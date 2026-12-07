@@ -61,9 +61,9 @@ Each project starts from a business problem. Every repository has the code, the 
 
 **Problem:** Leaked secrets, vulnerable libraries and misconfigured infrastructure reach production and are found in an audit, not in review.
 
-**What I built:** Reusable Azure Pipelines templates: secret scan, Checkov, Trivy, dependency check, OWASP ZAP baseline scan, SBOM, and a quality gate that blocks the release.
+**What I built:** Terraform deploys a small web app to Azure App Service through an Azure DevOps pipeline on a self-hosted agent, with six security gates (Gitleaks, Bandit, pip-audit, Trivy, Checkov, OWASP ZAP), an SBOM, and an approval before any change to Azure.
 
-**Shows:** security checks as release gates, applied to a real pipeline.
+**Shows:** security checks as release gates in a working CI/CD pipeline, passwordless Azure sign-in (workload identity federation), and a runbook anyone can follow from zero.
 
 </td>
 </tr>
