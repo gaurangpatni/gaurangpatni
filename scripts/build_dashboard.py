@@ -84,6 +84,13 @@ def dashboard_repos(cfg: dict) -> list[str]:
     return [p["repo"] for p in cfg["projects"] if p.get("featured") and p["repo"] in live]
 
 
+def runs_path(user: str, repo: str, workflow: str | None) -> str:
+    """Runs of the project's own pipeline, so a skipped deploy run can't hide it."""
+    if workflow:
+        return f"/repos/{user}/{repo}/actions/workflows/{workflow}/runs"
+    return f"/repos/{user}/{repo}/actions/runs"
+
+
 def parse_time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
@@ -110,13 +117,14 @@ def collect(gh: GitHub, cfg: dict, now: datetime) -> dict:
     user = cfg["username"]
     data: dict = {"generated": now}
 
+    workflows = {p["repo"]: p.get("workflow") for p in cfg["projects"]}
     projects = []
     for repo in dashboard_repos(cfg):
         status, info = gh.get(f"/repos/{user}/{repo}")
         if status != 200:
             continue
         branch = info.get("default_branch", "main")
-        _, runs = gh.get(f"/repos/{user}/{repo}/actions/runs", {"branch": branch, "per_page": 1})
+        _, runs = gh.get(runs_path(user, repo, workflows.get(repo)), {"branch": branch, "per_page": 1})
         run = (runs or {}).get("workflow_runs") or [{}]
         _, commits = gh.get(f"/repos/{user}/{repo}/commits", {"per_page": 1})
         _, release = gh.get(f"/repos/{user}/{repo}/releases/latest")
