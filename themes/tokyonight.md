@@ -144,4 +144,4 @@ A scheduled `terraform plan -detailed-exitcode` catches drift between the code a
 ## Contact
 
 Open to **DevOps / Cloud Engineer** roles in Bengaluru, Hyderabad, Gurugram, Noida or Pune, or remote.
-The fastest way to reach me is [LinkedIn](https://www.linkedin.com/in/gaurangpatni) or [Email](mailto:gaurangp60@gmail.com).
+The fastest way to reach me is [LinkedIn](https://www.linkedin.com/in/gaurangpatni) or [Email](mailto:gaurangp7040@gmail.com).
