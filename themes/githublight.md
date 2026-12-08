@@ -23,7 +23,7 @@
 
 <img alt="From commit to business value: plan and code, build and test, secure and approve, deploy and operate, leading to faster time to market, higher availability, controlled cloud cost, and security and compliance" src="../assets/themes/githublight/value.svg" width="100%">
 
-<img alt="whoami: Gaurang Patni, DevOps Engineer with 5+ years in cloud and DevOps in India and Germany; Terraform, Azure DevOps, GitHub Actions, DevSecOps, monitoring, backup and disaster recovery, Python" src="../assets/themes/githublight/whoami.svg" width="100%">
+<img alt="whoami: Gaurang Patni, DevOps Engineer with 6+ years in cloud and DevOps in India and Germany; Terraform, Azure DevOps, GitHub Actions, DevSecOps, monitoring, backup and disaster recovery, Python" src="../assets/themes/githublight/whoami.svg" width="100%">
 
 ## About me
 
