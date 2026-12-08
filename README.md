@@ -33,7 +33,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/whoami-light.svg">
-  <img alt="whoami: Gaurang Patni, DevOps Engineer with 5+ years in cloud and DevOps in India and Germany; Terraform, Azure DevOps, GitHub Actions, DevSecOps, monitoring, backup and disaster recovery, Python" src="assets/whoami-dark.svg" width="100%">
+  <img alt="whoami: Gaurang Patni, DevOps Engineer with 6+ years in cloud and DevOps in India and Germany; Terraform, Azure DevOps, GitHub Actions, DevSecOps, monitoring, backup and disaster recovery, Python" src="assets/whoami-dark.svg" width="100%">
 </picture>
 
 ## About me
