@@ -67,6 +67,21 @@ Each project starts from a business problem. Every repository has the code, the 
 
 </td>
 </tr>
+<tr>
+<td width="100%" valign="top">
+
+### [SaaS Zero-Downtime Release](https://github.com/gaurangpatni/saas-zero-downtime-release)
+
+[![CI](https://github.com/gaurangpatni/saas-zero-downtime-release/actions/workflows/ci.yml/badge.svg)](https://github.com/gaurangpatni/saas-zero-downtime-release/actions) <sub>Software product</sub>
+
+**Problem:** Every release of a subscription product takes the site down for paying customers, and rolling back is slow and risky.
+
+**What I built:** Terraform for App Service with staging and production slots, PostgreSQL, Key Vault and Application Insights, plus a multi-stage Azure Pipeline with approvals and a database migration step.
+
+**Shows:** zero-downtime release and rollback proven in CI under live traffic (0 failed requests); Azure swap with preview, approval and swap-back in the pipeline and runbook.
+
+</td>
+</tr>
 </table>
 
 <!-- projects:end -->
