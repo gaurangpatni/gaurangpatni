@@ -10,7 +10,7 @@ on:
     paths: ["README.md", "profile.json", "scripts/**", ".github/workflows/dashboard.yml"]
 
 permissions:
-  contents: write             # only to commit the regenerated README section and SVGs to this repo
+  contents: read              # the push back to main uses the PROFILE_BOT_KEY deploy key (allowed past the protect-main ruleset)
 
 concurrency:
   group: profile
@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+        with:
+          ssh-key: ${{ secrets.PROFILE_BOT_KEY }}   # deploy key: the only actor allowed to push to main directly
 
       - uses: actions/setup-python@v6
         with:

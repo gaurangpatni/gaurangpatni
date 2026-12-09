@@ -1,0 +1,28 @@
+name: profile check
+
+# Runs on every pull request to main. "Profile check" is the required check in the
+# protect-main ruleset, so it has no path filter: a required check that never starts
+# would block the pull request forever.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Profile check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: profile.json is valid JSON
+        run: python -c "import json; json.load(open('profile.json', encoding='utf-8')); print('profile.json OK')"
+      - name: Unit tests (icons, numbers, card text)
+        run: python -m unittest discover -s tests -v
+      - name: Images still build
+        run: python scripts/build_assets.py
