@@ -78,10 +78,10 @@ CALENDAR = """query($login: String!) { user(login: $login) { contributionsCollec
 
 
 def dashboard_repos(cfg: dict) -> list[str]:
-    """Featured projects that build_projects.py has published (pipeline passed once)."""
+    """Every project that build_projects.py has published (pipeline passed once), in profile.json order."""
     live_file = ROOT / "assets" / "projects-live.json"
     live = set(json.loads(live_file.read_text(encoding="utf-8"))) if live_file.exists() else set()
-    return [p["repo"] for p in cfg["projects"] if p.get("featured") and p["repo"] in live]
+    return [p["repo"] for p in cfg["projects"] if p["repo"] in live]
 
 
 def runs_path(user: str, repo: str, workflow: str | None) -> str:
@@ -242,7 +242,7 @@ def render(data: dict, c: dict, theme_name: str) -> str:
     projects = data["projects"]
     green = sum(1 for p in projects if p["ci"] == "success")
     if projects:
-        pipe = (f"{green}/{len(projects)}", "featured repos passing", c["ok"] if green == len(projects) else c["bad"], green / len(projects))
+        pipe = (f"{green}/{len(projects)}", "repos passing", c["ok"] if green == len(projects) else c["bad"], green / len(projects))
     else:
         pipe = ("—", "first project in build", c["none"], None)
     contrib = data.get("contributions")
@@ -266,23 +266,26 @@ def render(data: dict, c: dict, theme_name: str) -> str:
 
     # projects
     y = 222
-    body += f'<text x="30" y="{y}" font-family="{FONT}" font-size="12.5" font-weight="700" fill="{c["muted"]}" letter-spacing="0.8">FEATURED PROJECTS</text>'
+    body += f'<text x="30" y="{y}" font-family="{FONT}" font-size="12.5" font-weight="700" fill="{c["muted"]}" letter-spacing="0.8">PROJECTS</text>'
     if not projects:
         body += (f'<g class="tile" style="animation-delay:.8s"><rect x="30" y="{y + 14}" width="640" height="56" rx="12" fill="{c["card"]}" stroke="{c["stroke"]}" stroke-dasharray="5 5"/>'
                  + icon("rocket", 48, y + 30, 22, c["accent2"])
                  + f'<text x="82" y="{y + 39}" font-family="{FONT}" font-size="13.5" font-weight="600" fill="{c["text"]}">Projects appear here once their pipelines pass.</text>'
                  f'<text x="82" y="{y + 57}" font-family="{FONT}" font-size="12" fill="{c["muted"]}">Each one is checked daily: CI status, last commit and latest release.</text></g>')
+    rh = 36 if len(projects) <= 6 else 28        # rows get tighter once the list grows past six
+    pitch = rh + 8
+    mid = rh / 2
     for i, p in enumerate(projects):
-        ry = y + 14 + i * 44
+        ry = y + 14 + i * pitch
         label, color = ci_pill(p["ci"], c)
         body += (f'<g class="tile" style="animation-delay:{0.8 + i * 0.08:.2f}s">'
-                 f'<rect x="30" y="{ry}" width="640" height="36" rx="10" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
-                 f'<circle cx="48" cy="{ry + 18}" r="4.5" fill="{color}"/>'
-                 f'<text x="62" y="{ry + 23}" font-family="{FONT}" font-size="14" font-weight="600" fill="{c["text"]}">{escape(p["name"])}</text>'
-                 f'<rect x="366" y="{ry + 8}" width="92" height="20" rx="10" fill="{color}"/>'
-                 f'<text x="412" y="{ry + 22}" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="700" fill="{c["bg1"]}">CI {escape(label)}</text>'
-                 f'<text x="474" y="{ry + 23}" font-family="{FONT}" font-size="12" fill="{c["muted"]}">{escape(ago(p["last_commit"], now))}</text>'
-                 f'<text x="654" y="{ry + 23}" text-anchor="end" font-family="{FONT}" font-size="12" font-weight="600" fill="{c["accent"]}">{escape(p["release"] or "no release yet")}</text></g>')
+                 f'<rect x="30" y="{ry}" width="640" height="{rh}" rx="10" fill="{c["card"]}" stroke="{c["stroke"]}"/>'
+                 f'<circle cx="48" cy="{ry + mid:g}" r="4.5" fill="{color}"/>'
+                 f'<text x="62" y="{ry + mid + 5:g}" font-family="{FONT}" font-size="14" font-weight="600" fill="{c["text"]}">{escape(p["name"])}</text>'
+                 f'<rect x="366" y="{ry + mid - 10:g}" width="92" height="20" rx="10" fill="{color}"/>'
+                 f'<text x="412" y="{ry + mid + 4:g}" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="700" fill="{c["bg1"]}">CI {escape(label)}</text>'
+                 f'<text x="474" y="{ry + mid + 5:g}" font-family="{FONT}" font-size="12" fill="{c["muted"]}">{escape(ago(p["last_commit"], now))}</text>'
+                 f'<text x="654" y="{ry + mid + 5:g}" text-anchor="end" font-family="{FONT}" font-size="12" font-weight="600" fill="{c["accent"]}">{escape(p["release"] or "no release yet")}</text></g>')
 
     # contribution heatmap, last HEAT_WEEKS weeks
     hx, hy, cell, cg = 700, y + 14, 18, 4
@@ -308,7 +311,7 @@ def render(data: dict, c: dict, theme_name: str) -> str:
     body += f'<text x="{hx + 116}" y="{ly}" font-family="{FONT}" font-size="11" fill="{c["muted"]}">more</text>'
 
     rows = max(len(projects), 2)
-    h = max(y + 14 + rows * 44 + 30, ly + 24)
+    h = max(y + 14 + rows * pitch + 30, ly + 24)
     style = f"""
   .live {{ animation: blink 1.6s ease-in-out infinite; }}
   .halo {{ animation: halo 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }}
@@ -345,7 +348,7 @@ def sample_data(cfg: dict, now: datetime) -> dict:
     return {"generated": now, "contributions": sum(n for _, n in days), "days": days, "streak": cur, "longest": longest,
             "prs_merged_90d": 14, "dr": {"date": "2026-11-30", "result": "PASS", "rto_min": 38, "rpo_min": 412},
             "projects": [{"name": p["repo"], "ci": "success", "last_commit": now - timedelta(days=2 + i), "release": "v1.0.0"}
-                         for i, p in enumerate(q for q in cfg["projects"] if q.get("featured"))]}
+                         for i, p in enumerate(cfg["projects"][:6])]}
 
 
 def main() -> None:
