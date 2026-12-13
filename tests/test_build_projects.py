@@ -63,20 +63,32 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("projects published", out)  # no progress counter or "next" teaser
         self.assertNotIn("Next:", out)
 
-    def test_odd_featured_count_is_filled_from_the_table(self):
-        out = bp.render_section("u", [proj("a", featured=True), proj("b")], {"a", "b"})
-        self.assertEqual(out.count('<td width="50%" valign="top">'), 2)
-        self.assertNotIn("| Project |", out)
+    def test_every_live_project_is_one_row_of_one_table(self):
+        projects = [proj("a", featured=True), proj("b"), proj("c", featured=True)]
+        out = bp.render_section("u", projects, {"a", "b", "c"})
+        self.assertEqual(out.count("| Project | Problem it solves | What the pipeline proves |"), 1)
+        rows = [line for line in out.splitlines() if line.startswith("| **[")]
+        self.assertEqual(len(rows), 3)
+        self.assertNotIn("<table>", out)
+        self.assertNotIn("<td", out)
 
-    def test_a_single_card_takes_the_full_width(self):
-        out = bp.render_section("u", [proj("a", featured=True)], {"a"})
-        self.assertIn('<td width="100%" valign="top">', out)
-        self.assertNotIn('<td width="50%"', out)
+    def test_rows_follow_profile_json_order_not_featured(self):
+        out = bp.render_section("u", [proj("a"), proj("b", featured=True)], {"a", "b"})
+        self.assertLess(out.index("github.com/u/a"), out.index("github.com/u/b"))
+
+    def test_a_row_has_title_badge_area_problem_and_proof(self):
+        out = bp.render_section("u", [proj("a")], {"a"})
+        self.assertIn("**[A](https://github.com/u/a)**<br>[![CI](", out)
+        self.assertIn("<sub>Test</sub>", out)
+        self.assertIn("| A problem. | Something useful. |", out)
+
+    def test_the_long_build_text_stays_out_of_the_profile(self):
+        self.assertNotIn("A build.", bp.render_section("u", [proj("a")], {"a"}))
 
     def test_nothing_live_shows_a_placeholder(self):
         out = bp.render_section("u", [proj("a")], set())
         self.assertIn("First project in progress", out)
-        self.assertNotIn("<table>", out)
+        self.assertNotIn("| Project |", out)
 
     def test_pipes_in_text_do_not_break_tables(self):
         p = proj("a")
