@@ -95,7 +95,7 @@ Each project starts from a business problem. Every repository has the code, the 
 
 </details>
 
-<details>
+<details open>
 <summary><b>Architecture notes</b> – how I design an enterprise cloud estate on Azure</summary>
 <br>
 
