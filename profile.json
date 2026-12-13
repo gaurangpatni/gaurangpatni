@@ -286,7 +286,7 @@
       "source": "Continuous Delivery"
     }
   ],
-  "_projects_note": "Display order. 'featured': true = card at the top (keep the same six as your pinned repos). 'workflow' = GitHub Actions file that must have passed once before the project is shown. 'workflow': null = design-only repo, shown once it has a README.",
+  "_projects_note": "Display order. Every published project is one row in the Projects table and one line on the dashboard. 'featured': true only marks the repos you pin on GitHub (at most six). 'workflow' = GitHub Actions file that must have passed once before the project is shown. 'workflow': null = design-only repo, shown once it has a README.",
   "projects": [
     {
       "repo": "azure-terraform-landing-zone",
