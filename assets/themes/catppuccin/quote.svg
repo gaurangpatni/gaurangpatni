@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="124" viewBox="0 0 1200 124" role="img" aria-label="&quot;Everything fails, all the time.&quot; — Werner Vogels, Communications of the ACM, 2020">
-<title>"Everything fails, all the time." — Werner Vogels, Communications of the ACM, 2020</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="156" viewBox="0 0 1200 156" role="img" aria-label="&quot;In software, when something is painful, the way to reduce the pain is to do it more frequently, not less.&quot; — Jez Humble &amp; David Farley, Continuous Delivery">
+<title>"In software, when something is painful, the way to reduce the pain is to do it more frequently, not less." — Jez Humble &amp; David Farley, Continuous Delivery</title>
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1E2E"/><stop offset="1" stop-color="#181825"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#89B4FA"/><stop offset="0.5" stop-color="#94E2D5"/><stop offset="1" stop-color="#CBA6F7"/></linearGradient></defs>
 <style>
   .q { animation: fadein 1.2s ease-out both; }
   .a { animation: fadein 1.2s ease-out .8s both; }
   @keyframes fadein { from { opacity: .2; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .rm-hide { display: none; } }</style>
-<rect width="1200" height="124" rx="18" fill="url(#bg)"/>
-<rect x="0.5" y="0.5" width="1199" height="123" rx="18" fill="none" stroke="#45475A" opacity="0.7"/>
-<text x="46" y="92" font-family="Georgia, serif" font-size="96" fill="#89B4FA" opacity="0.35">“</text><text x="600.0" y="58" text-anchor="middle" class="q" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-style="italic" fill="#CDD6F4">Everything fails, all the time.</text><text x="600.0" y="98" text-anchor="middle" class="a" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#94E2D5">— Werner Vogels · Communications of the ACM, 2020</text>
+<rect width="1200" height="156" rx="18" fill="url(#bg)"/>
+<rect x="0.5" y="0.5" width="1199" height="155" rx="18" fill="none" stroke="#45475A" opacity="0.7"/>
+<text x="46" y="92" font-family="Georgia, serif" font-size="96" fill="#89B4FA" opacity="0.35">“</text><text x="600.0" y="58" text-anchor="middle" class="q" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-style="italic" fill="#CDD6F4">In software, when something is painful, the way to reduce the pain is</text><text x="600.0" y="90" text-anchor="middle" class="q" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-style="italic" fill="#CDD6F4">to do it more frequently, not less.</text><text x="600.0" y="130" text-anchor="middle" class="a" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#94E2D5">— Jez Humble &amp; David Farley · Continuous Delivery</text>
 </svg>
